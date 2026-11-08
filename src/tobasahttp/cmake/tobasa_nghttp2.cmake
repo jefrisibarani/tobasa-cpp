@@ -27,7 +27,7 @@ macro(tobasa_configure_nghttp2)
       if(TOBASA_BUILD_WITH_VCPKG)
          message(STATUS "tobasasql Finding nghttp2 with find_package VCPKG")
 
-         list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake" )
+         list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules" )
          find_package(NGHTTP2 REQUIRED)
 
          set(TOBASA_NGHTTP2_INCLUDE_DIRS "${NGHTTP2_INCLUDE_DIR}")
@@ -58,11 +58,11 @@ macro(tobasa_configure_nghttp2)
 
       if(_has_bundled_nghttp2)
          set(TOBASA_SQL_USE_BUNDLED_NGHTTP2 TRUE)
-         message(STATUS "tobasahttp using bundled nghttp2")
+         message(STATUS "tobasahttp using bundled nghttp2 ${NGHTTP2_VERSION_TAG}")
          add_subdirectory(${TOBASA_EXTERNAL_DEPS_DIR}/nghttp2 ${CMAKE_BINARY_DIR}/_exts/nghttp2 EXCLUDE_FROM_ALL)
       
       else()
-         message(STATUS "tobasahttp Fetching nghttp2")
+         message(STATUS "tobasahttp Fetching nghttp2 ${NGHTTP2_VERSION_TAG}")
          include(FetchContent)
          FetchContent_Declare(
             nghttp2

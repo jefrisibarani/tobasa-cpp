@@ -70,7 +70,7 @@ macro(tobasa_configure_mariadb_client)
 
       if(_has_bundled_mariadb)
          set(TOBASA_SQL_USE_BUNDLED_MARIADB TRUE)
-         message(STATUS "tobasa Using bundled MariaDB Connector/C library")
+         message(STATUS "tobasa Using bundled MariaDB Connector/C library ${MARIADB_VERSION_TAG}")
          #set(mariadb-connector-c_SOURCE_DIR "${TOBASA_EXTERNAL_DEPS_DIR}/mariadb-connector-c")
          #set(mariadb-connector-c_BINARY_DIR "${CMAKE_BINARY_DIR}/_exts/mariadb-connector-c")
          add_subdirectory(
@@ -78,7 +78,7 @@ macro(tobasa_configure_mariadb_client)
             "${CMAKE_BINARY_DIR}/_exts/mariadb-connector-c"
             EXCLUDE_FROM_ALL )
       else()
-         message(STATUS "tobasa Fetching MariaDB Connector/C library")
+         message(STATUS "tobasa Fetching MariaDB Connector/C library ${MARIADB_VERSION_TAG}")
          include(FetchContent)
          FetchContent_Declare(
             mariadb-connector-c

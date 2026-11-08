@@ -55,14 +55,14 @@ macro(tobasa_configure_sqlite3)
       # -----------------------------------------------------------
 
       if(_has_bundled_sqlite3mc)
-         message(STATUS "tobasa Using bundled SQLite3MC")
+         message(STATUS "tobasa Using bundled SQLite3MC ${SQLITE3MC_VERSION_TAG}")
          set(TOBASA_USE_BUNDLED_SQLITE3_MC TRUE)
          set(TOBASA_SQLITE3MC_SOURCE_DIR "${TOBASA_EXTERNAL_DEPS_DIR}/sqlite3mc")
          # patch original CMakeLists.txt
          include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/patches/apply_sqlite3mc_patch.cmake")
          add_subdirectory(${TOBASA_EXTERNAL_DEPS_DIR}/sqlite3mc ${CMAKE_BINARY_DIR}/_exts/sqlite3mc EXCLUDE_FROM_ALL)
       else()
-         message(STATUS "tobasa Fetching SQLite3MC")
+         message(STATUS "tobasa Fetching SQLite3MC ${SQLITE3MC_VERSION_TAG}")
          include(FetchContent)
          FetchContent_Declare(
             sqlite3mc

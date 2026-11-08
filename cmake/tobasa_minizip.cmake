@@ -6,8 +6,7 @@ macro(tobasa_configure_minizip)
       elseif(TARGET MINIZIP::minizip)
          set(TOBASA_MINIZIP_LIBRARIES "MINIZIP::minizip")
       else()
-         message(FATAL_ERROR
-            "Zlib was built from source, but no minizip target is available")
+         message(FATAL_ERROR "Zlib was built from source, but no minizip target is available")
       endif()
 
       if(DEFINED zlib_SOURCE_DIR)
