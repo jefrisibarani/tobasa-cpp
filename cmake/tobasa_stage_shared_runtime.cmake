@@ -53,6 +53,17 @@ function(tobasa_stage_shared_runtime target)
          endforeach()
       endif()
 
+      foreach(runtime_dependency_target IN ITEMS
+         libmariadb
+         sqlite3mc
+         tobasa_libpq_debug
+         tobasa_libpq_release)
+         if(TARGET ${runtime_dependency_target})
+            list(APPEND runtime_search_dirs
+               "$<TARGET_FILE_DIR:${runtime_dependency_target}>")
+         endif()
+      endforeach()
+
       foreach(dependency_root_var IN ITEMS
          TOBASA_OPENSSL_DIR
          TOBASA_LIBPQ_DIR

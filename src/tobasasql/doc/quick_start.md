@@ -33,7 +33,7 @@ Choose the TobasaSQL backend options you need:
 
 | Option | Backend |
 | --- | --- |
-| `TOBASA_SQL_USE_SQLITE` | SQLite. The TobasaSQL CMake file enables it when no backend is selected. |
+| `TOBASA_SQL_USE_SQLITE` | SQLite. TobasaSQL CMake forces this option `ON`, even if it is set to `OFF`. |
 | `TOBASA_SQL_USE_PGSQL` | PostgreSQL through `libpq`. |
 | `TOBASA_SQL_USE_MYSQL` | MySQL/MariaDB through the MariaDB C connector. |
 | `TOBASA_SQL_USE_ODBC` | Microsoft SQL Server through the tested SQL Server ODBC setup. |

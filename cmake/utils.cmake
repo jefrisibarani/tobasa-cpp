@@ -1,7 +1,8 @@
 function(check_cmake_project folder version result_var)
    if(IS_DIRECTORY "${folder}" 
       AND EXISTS "${folder}/CMakeLists.txt"
-      AND EXISTS "${folder}/${version}.TAG")
+      #AND EXISTS "${folder}/${version}.TAG"
+      )
       set(${result_var} TRUE PARENT_SCOPE)
    else()
       set(${result_var} FALSE PARENT_SCOPE)

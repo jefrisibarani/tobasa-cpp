@@ -1,6 +1,6 @@
 macro(tobasa_configure_minizip)
 
-   if(TOBASA_BUILD_ZLIB_FROM_SOURCE)
+   if(TOBASA_ZLIB_BUILT_FROM_SOURCE)
       if(TARGET MINIZIP::minizipstatic)
          set(TOBASA_MINIZIP_LIBRARIES "MINIZIP::minizipstatic")
       elseif(TARGET MINIZIP::minizip)

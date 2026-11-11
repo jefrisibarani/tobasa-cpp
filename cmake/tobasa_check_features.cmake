@@ -1,7 +1,10 @@
-
 include_guard(GLOBAL)
-
+include(CheckIncludeFileCXX)
 include(CheckCXXSourceCompiles)
+
+# Check for <version>
+check_include_file_cxx(version TOBASA_HAS_VERSION_HEADER)
+
 
 # Check support for floating-point std::to_chars().
 function(tobasa_check_float_to_chars)

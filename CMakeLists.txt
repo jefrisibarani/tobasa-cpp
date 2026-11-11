@@ -1,11 +1,11 @@
-cmake_minimum_required(VERSION 3.13-3.18)
+cmake_minimum_required(VERSION 3.24)
 include(CMakeDependentOption)
 cmake_policy(SET CMP0091 NEW)
 
 
 # When OFF, build Tobasa as static libraries and link against the static MSVC runtime
 option(TOBASA_BUILD_SHARED_LIB 
-      "Build Tobasa as a shared library and use the dynamic MSVC runtime" OFF)
+      "Build Tobasa as a shared library and use the dynamic MSVC runtime" ON)
 
 # Build Tobasa as single shared library
 CMAKE_DEPENDENT_OPTION(TOBASA_BUILD_MONOLITHIC_SHARED_LIB
@@ -68,11 +68,7 @@ else()
 endif()
 # -------------------------------------------------------
 if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
-   if(POLICY CMP0079)
-      cmake_policy(SET CMP0079 NEW)
-   else()
-      message(FATAL_ERROR "TOBASA_BUILD_MONOLITHIC_SHARED_LIB requires CMake 3.13 or newer")
-   endif()
+   cmake_policy(SET CMP0079 NEW)
 endif()
 # -------------------------------------------------------
 if(TOBASA_BUILD_SHARED_LIB AND TOBASA_SQL_USE_MYSQL)
@@ -131,15 +127,16 @@ if(MSVC AND NOT TOBASA_BUILD_WITH_VCPKG)
    set(TOBASA_USE_PREBUILT_ZLIB         OFF CACHE BOOL "")
    set(TOBASA_USE_PREBUILT_MINIZIP      OFF CACHE BOOL "")
    set(TOBASA_USE_PREBUILT_SQLITE3      OFF CACHE BOOL "")
+   set(TOBASA_USE_PREBUILT_OPENSSL      OFF CACHE BOOL "")
+   set(TOBASA_USE_PREBUILT_PROTOBUF     OFF CACHE BOOL "")
    set(TOBASA_HTTP_USE_PREBUILT_NGHTTP2 OFF CACHE BOOL "")
    set(TOBASA_SQL_USE_PREBUILT_MARIADB  OFF CACHE BOOL "")
-
-   set(TOBASA_SQL_USE_PREBUILT_LIBPQ    ON  CACHE BOOL "")   # we don't fetch and build libpq
+   set(TOBASA_SQL_USE_PREBUILT_LIBPQ    OFF CACHE BOOL "")
    # ------------------------------------------------------
 
    set(TOBASA_ZLIB_DIR      ${TOBASA_ZLIB_DIR_DEF} )
    set(TOBASA_MINIZIP_DIR   ${TOBASA_MINIZIP_DIR_DEF} )
-   set(TOBASA_SQLITE3_DIR   ${TOBASA_SQLITE3_DIR_DEF})
+   set(TOBASA_SQLITE3_DIR   ${TOBASA_SQLITE3_DIR_DEF} )
    set(TOBASA_OPENSSL_DIR   ${TOBASA_OPENSSL_DIR_DEF} )
 
    set(TOBASA_LIBPQ_DIR     ${TOBASA_LIBPQ_DIR_DEF} )
@@ -177,6 +174,10 @@ tobasa_configure_zlib()
 # SQLite3 library
 include(cmake/tobasa_sqlite3.cmake)
 tobasa_configure_sqlite3()
+
+# OpenSSL library
+include(cmake/tobasa_openssl.cmake)
+tobasa_configure_openssl()
 
 
 # Disable selected MSVC C++ warnings.

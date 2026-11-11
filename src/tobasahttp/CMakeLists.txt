@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12-3.18)
+cmake_minimum_required(VERSION 3.24)
 cmake_policy(SET CMP0091 NEW)
 if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
    cmake_policy(SET CMP0079 NEW)
@@ -28,19 +28,21 @@ endif()
 set(ASIO_INCLUDE_DIR     ${TOBASA_EXTERNAL_DEPS_DIR}/asio/include)
 message(STATUS "tobasahttp Asio include dir     : ${ASIO_INCLUDE_DIR}")
 
-# Alway use find_package for OpenSSL
-# if we set OPENSSL_ROOT_DIR environment variable, find_package will find in that dir
-find_package(OpenSSL REQUIRED)
-if(OPENSSL_FOUND)
-   message(STATUS "tobasahttp OpenSSL include dir  : ${OPENSSL_INCLUDE_DIR}")
-   message(STATUS "tobasahttp OpenSSL libraries    : ${OPENSSL_LIBRARIES}")
-endif(OPENSSL_FOUND)
+# Use the central OpenSSL provider so source-built and prebuilt installations share one configuration.
+if(NOT TOBASA_OPENSSL_FOUND)
+   include(${TOBASA_FRAMEWORK_ROOTDIR}/cmake/tobasa_openssl.cmake)
+   tobasa_configure_openssl()
+endif()
+if(TOBASA_OPENSSL_FOUND)
+   message(STATUS "tobasahttp OpenSSL include dir  : ${TOBASA_OPENSSL_INCLUDE_DIRS}")
+   message(STATUS "tobasahttp OpenSSL libraries    : ${TOBASA_OPENSSL_LIBRARIES}")
+endif()
 
 
 if(TOBASA_ZLIB_FOUND) # only for windows build
    message(STATUS "tobasahttp uses tobasa's zlib   : ${TOBASA_ZLIB_LIBRARIES}")
 else()
-   include(cmake/tobasa_zlib.cmake)
+   include(${TOBASA_FRAMEWORK_ROOTDIR}/cmake/tobasa_zlib.cmake)
    tobasa_configure_zlib()
 endif()
 
@@ -75,8 +77,12 @@ if(NOT TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
 endif()
 
 target_link_libraries(${TOBASA_MODULE_TARGET}
-   PUBLIC ${OPENSSL_LIBRARIES}
+   PUBLIC ${TOBASA_OPENSSL_LIBRARIES}
    PRIVATE ${TOBASA_ZLIB_LIBRARIES} )
+
+if(DEFINED TOBASA_OPENSSL_TARGET AND TARGET ${TOBASA_OPENSSL_TARGET})
+   add_dependencies(${TOBASA_MODULE_TARGET} ${TOBASA_OPENSSL_TARGET})
+endif()
 
 if(MSVC)
    target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC crypt32.lib)
@@ -89,7 +95,7 @@ endif()
 
 target_include_directories(${TOBASA_MODULE_TARGET}
    PUBLIC ${TOBASA_ZLIB_INCLUDE_DIRS}
-   PUBLIC ${OPENSSL_INCLUDE_DIR}
+   PUBLIC ${TOBASA_OPENSSL_INCLUDE_DIRS}
    PUBLIC ${ASIO_INCLUDE_DIR}
    PUBLIC ${PROJECT_SOURCE_DIR}/include
    PUBLIC ${PROJECT_SOURCE_DIR}/src 

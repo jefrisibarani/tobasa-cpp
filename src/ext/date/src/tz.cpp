@@ -504,6 +504,7 @@ access_install()
 {
     static std::string install
 #ifndef INSTALL
+
     = get_download_folder() + folder_delimiter + "tzdata";
 
   #ifdef _WIN32
@@ -3008,7 +3009,8 @@ get_version()
         in >> version;
         return version;
     }
-    return "unknown";
+    version = "unknown";
+    return version;
 }
 
 static
@@ -3350,7 +3352,7 @@ remote_version()
     std::string str;
     if (download_to_string("https://www.iana.org/time-zones", str))
     {
-        CONSTDATA char db[] = "/time-zones/releases/tzdata";
+        CONSTDATA char db[] = "/time-zones/releases/";
         CONSTDATA auto db_size = sizeof(db) - 1;
         auto p = str.find(db, 0, db_size);
         const int ver_str_len = 5;
@@ -3397,7 +3399,7 @@ remove_folder_and_subfolders(const std::string& folder)
 #    endif  // !USE_SHELL_API
 #  else   // !_WIN32
 #    if USE_SHELL_API
-    return std::system(("rm -R " + folder).c_str()) == EXIT_SUCCESS;
+    return std::system(("rm -R \"" + folder + "\"").c_str()) == EXIT_SUCCESS;
 #    else // !USE_SHELL_API
     struct dir_deleter {
         dir_deleter() {}
@@ -3463,7 +3465,7 @@ make_directory(const std::string& folder)
 #    endif // !USE_SHELL_API
 #  else  // !_WIN32
 #    if USE_SHELL_API
-    return std::system(("mkdir -p " + folder).c_str()) == EXIT_SUCCESS;
+    return std::system(("mkdir -p \"" + folder + "\"").c_str()) == EXIT_SUCCESS;
 #    else  // !USE_SHELL_API
     return mkdir(folder.c_str(), 0777) == 0;
 #    endif  // !USE_SHELL_API
@@ -3485,7 +3487,7 @@ delete_file(const std::string& file)
 #    endif // !USE_SHELL_API
 #  else  // !_WIN32
 #    if USE_SHELL_API
-    return std::system(("rm " + file).c_str()) == EXIT_SUCCESS;
+    return std::system(("rm \"" + file + "\"").c_str()) == EXIT_SUCCESS;
 #    else // !USE_SHELL_API
     return unlink(file.c_str()) == 0;
 #    endif // !USE_SHELL_API
@@ -3720,7 +3722,7 @@ bool
 extract_gz_file(const std::string&, const std::string& gz_file, const std::string&)
 {
 #    if USE_SHELL_API
-    bool unzipped = std::system(("tar -xzf " + gz_file + " -C " + get_install()).c_str()) == EXIT_SUCCESS;
+    bool unzipped = std::system(("tar -xzf \"" + gz_file + "\" -C \"" + get_install() + "\"").c_str()) == EXIT_SUCCESS;
 #    else  // !USE_SHELL_API
     const char prog[] = {"/usr/bin/tar"};
     const char*const args[] =
@@ -3914,6 +3916,9 @@ init_tzdb()
     {
         std::string file_path = path + filename;
 
+
+
+
         file_streambuf inbuf(file_path);
         std::istream infile(&inbuf);
         while (infile)
@@ -3924,6 +3929,10 @@ init_tzdb()
                 std::istringstream in(line);
                 std::string word;
                 in >> word;
+                if (word.empty())
+                {
+                  continue;
+                }
                 tolower(word);
                 if (is_prefix_of(word, "rule"))
                 {

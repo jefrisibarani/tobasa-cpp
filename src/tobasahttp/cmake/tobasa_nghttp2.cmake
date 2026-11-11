@@ -1,6 +1,6 @@
 macro(tobasa_configure_nghttp2)
 
-   set(NGHTTP2_VERSION_TAG "v1.70.0")
+   set(NGHTTP2_VERSION_TAG "v1.71.0")
 
    check_cmake_project("${TOBASA_EXTERNAL_DEPS_DIR}/nghttp2" "${NGHTTP2_VERSION_TAG}" _has_bundled_nghttp2)
    if(_has_bundled_nghttp2)
@@ -66,9 +66,12 @@ macro(tobasa_configure_nghttp2)
          include(FetchContent)
          FetchContent_Declare(
             nghttp2
-            GIT_REPOSITORY https://github.com/nghttp2/nghttp2.git
-            GIT_TAG        "${NGHTTP2_VERSION_TAG}"
-            GIT_SHALLOW    TRUE
+            #GIT_REPOSITORY https://github.com/nghttp2/nghttp2.git
+            #GIT_TAG        "${NGHTTP2_VERSION_TAG}"
+            #GIT_SHALLOW    TRUE
+            URL "https://github.com/nghttp2/nghttp2/archive/refs/tags/${NGHTTP2_VERSION_TAG}.tar.gz"
+            #URL_HASH SHA256=0cdd35ecec77919b4b7b245f87fe8d2216e3d62da854eb0838c594ff058042fc
+            EXCLUDE_FROM_ALL
          )
          FetchContent_MakeAvailable(nghttp2)
       endif()

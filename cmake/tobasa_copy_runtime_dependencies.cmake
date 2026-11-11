@@ -34,6 +34,16 @@ if(unresolved_dependencies)
 endif()
 
 if(conflicting_dependencies_FILENAMES)
-   message(WARNING
-      "Conflicting runtime dependency names: ${conflicting_dependencies_FILENAMES}")
+   set(filtered_conflicting_dependencies "")
+   foreach(conflicting_name IN LISTS conflicting_dependencies_FILENAMES)
+      if(conflicting_name MATCHES "^lib(ssl|crypto)-.*\\.dll$")
+         continue()
+      endif()
+      list(APPEND filtered_conflicting_dependencies "${conflicting_name}")
+   endforeach()
+
+   if(filtered_conflicting_dependencies)
+      message(WARNING
+         "Conflicting runtime dependency names: ${filtered_conflicting_dependencies}")
+   endif()
 endif()

@@ -9,11 +9,16 @@ endif()
 
 set(TOBASA_GOOGLETEST_VERSION "v1.14.0" CACHE STRING "GoogleTest version used by all Tobasa modules")
 
+set(_tobasa_googletest_download_options)
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+   list(APPEND _tobasa_googletest_download_options DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+endif()
+
 if(NOT TARGET GTest::gtest_main)
    FetchContent_Declare(
       googletest
       URL "https://github.com/google/googletest/archive/refs/tags/${TOBASA_GOOGLETEST_VERSION}.tar.gz"
-      DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+      ${_tobasa_googletest_download_options}
    )
 
    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)

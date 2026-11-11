@@ -9,8 +9,7 @@ These technical notes explain internal subsystem behavior, startup, and executio
 | Document | What it covers |
 | --- | --- |
 | [`plugin.md`](dev_notes/plugin.md) | Plugin factories, dynamic loading, lifecycle, lookup, and app-server session-store plugins. |
-| [`third_party_libraries.md`](dev_notes/third_party_libraries.md) | Vendored, discovered, and prebuilt dependencies, including provider and linkage behavior across Tobasa build modes. |
-| [`tobasa_build_modes.md`](dev_notes/tobasa_build_modes.md) | Static, shared, monolithic, and VCPKG build combinations and their settings. |
+| [`third_party_libraries.md`](dev_notes/third_party_libraries.md) | Bundle, discovered, and prebuilt dependencies, including provider and linkage behavior across Tobasa build modes. |
 | [`http_connection_cleanup_flow.md`](dev_notes/http_connection_cleanup_flow.md) | How an HTTP connection is removed after the browser closes it or the socket reports an error. |
 | [`http_server_request_handling_flow.md`](dev_notes/http_server_request_handling_flow.md) | Low-level HTTP/1.x parsing, connection registration, and request processing. |
 | [`sse_connection_cleanup_flow.md`](dev_notes/sse_connection_cleanup_flow.md) | How an SSE connection is removed after the client disconnects. |
@@ -112,8 +111,7 @@ These README files explain the sample applications under `src/samples`.
   [`server_architecture.md`](src/app_server/doc/server_architecture.md) and
   [`app_configuration.md`](src/app_server/doc/app_configuration.md).
 - To configure the build, start with [`BUILD.md`](BUILD.md), then see
-  [`tobasa_build_modes.md`](dev_notes/tobasa_build_modes.md) and
-  [`third_party_libraries.md`](dev_notes/third_party_libraries.md).
+  [`third_party_libraries.md`](dev_notes/third_party_libraries.md) for provider details.
 - To add or understand an HTTP route, read
   [`endpoints.md`](src/app_server/doc/endpoints.md) and
   [`server_mvc.md`](src/app_server/doc/server_mvc.md).

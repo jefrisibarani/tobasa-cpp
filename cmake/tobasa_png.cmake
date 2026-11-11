@@ -1,7 +1,7 @@
 macro(tobasa_configure_png)
 
    set(TOBASA_PNG_VERSION_TAG "v1.6.59")
-   set(TOBASA_BUILD_PNG_FROM_SOURCE FALSE)
+   set(TOBASA_PNG_BUILT_FROM_SOURCE FALSE)
 
    check_cmake_project("${TOBASA_EXTERNAL_DEPS_DIR}/libpng" "${TOBASA_PNG_VERSION_TAG}" _has_bundled_libpng)
    if(_has_bundled_libpng)
@@ -121,7 +121,7 @@ macro(tobasa_configure_png)
       set(TOBASA_PNG_LIBRARIES_OPTIMIZED ${PNG_LIBRARIES})
       set(TOBASA_PNG_LIBRARIES_DEBUG     ${PNG_LIBRARIES})
 
-      set(TOBASA_BUILD_PNG_FROM_SOURCE TRUE)
+      set(TOBASA_PNG_BUILT_FROM_SOURCE TRUE)
       restore_cmake_pic_state()
    endif()
 

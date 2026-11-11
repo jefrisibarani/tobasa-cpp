@@ -66,9 +66,10 @@ macro(tobasa_configure_sqlite3)
          include(FetchContent)
          FetchContent_Declare(
             sqlite3mc
-            GIT_REPOSITORY https://github.com/utelle/SQLite3MultipleCiphers.git
-            GIT_TAG        "${SQLITE3MC_VERSION_TAG}"
-            GIT_SHALLOW    TRUE
+            #GIT_REPOSITORY https://github.com/utelle/SQLite3MultipleCiphers.git
+            #GIT_TAG        "${SQLITE3MC_VERSION_TAG}"
+            #GIT_SHALLOW    TRUE
+            URL "https://github.com/utelle/SQLite3MultipleCiphers/archive/refs/tags/${SQLITE3MC_VERSION_TAG}.tar.gz"
          )
          #FetchContent_MakeAvailable(sqlite3mc)
          # Download without configuring SQLite3MC.
@@ -81,7 +82,7 @@ macro(tobasa_configure_sqlite3)
          set(TOBASA_SQLITE3MC_SOURCE_DIR "${sqlite3mc_SOURCE_DIR}")
          # patch original CMakeLists.txt
          include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/patches/apply_sqlite3mc_patch.cmake")
-         add_subdirectory("${sqlite3mc_SOURCE_DIR}" "${sqlite3mc_BINARY_DIR}")
+         add_subdirectory("${sqlite3mc_SOURCE_DIR}" "${sqlite3mc_BINARY_DIR}" EXCLUDE_FROM_ALL)
       endif()
 
       set(TOBASA_SQLITE3_FOUND TRUE)

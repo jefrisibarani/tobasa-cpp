@@ -10,7 +10,7 @@ if(WIN32)
    # used to build Tobasa.
    #
    # Supported values: vs2022, vs2017
-   set(MSVS_VER "vs2022")
+   set(MSVS_VER "vs2017")
 
    # Tobasa Library build as static library, CRT Linkage: static,  Deps Library Linkage: static
    set(MSVS_LINK "static")
@@ -49,3 +49,16 @@ else()
    set(TOBASA_HTTP2_DIR_DEF            "/opt/nghttpd" )
 endif()
 
+# Leave these unset to discover the tools from PATH.
+
+# Optional OpenSSLL source-build tools.
+set(TOBASA_PERL_EXECUTABLE           "d:/programs/Perl/perl/bin/perl.exe")
+set(TOBASA_NASM_EXECUTABLE           "d:/programs/nasm-3.02/nasm.exe")
+
+# Optional PostgreSQL source-build tools.
+set(TOBASA_POSTGRES_FLEX_EXECUTABLE   "d:/programs/win_flex_bison/win_flex.exe")
+set(TOBASA_POSTGRES_BISON_EXECUTABLE  "d:/programs/win_flex_bison/win_bison.exe")
+set(TOBASA_POSTGRES_PERL_EXECUTABLE   "d:/programs/Perl/perl/bin/perl.exe")
+set(TOBASA_POSTGRES_PYTHON_EXECUTABLE "d:/programs/python/python.exe")
+set(TOBASA_MESON_EXECUTABLE           "d:/programs/python/Scripts/meson.exe")
+set(TOBASA_POSTGRES_NINJA_EXECUTABLE  "d:/programs/python/Scripts/ninja.exe")

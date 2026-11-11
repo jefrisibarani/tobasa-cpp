@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.14-3.18)
+cmake_minimum_required(VERSION 3.24)
 cmake_policy(SET CMP0091 NEW)
 
 # The project
@@ -9,15 +9,9 @@ option(TOBASA_FIND_DEPS "Use `find_package()` for including Tobasa dependencies.
 option(TOBASA_BUILD_IN_MEMORY_RESOURCES "Whether to use compiled resources" OFF)
 
 
-if(TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG)
-   if(TOBASA_BUILD_TESTS_WSCHAT_USE_PROBUF OR TOBASA_BUILD_CHAT_MODULE)
-      find_package(Protobuf REQUIRED)
-   endif()
-else()
-   if(TOBASA_BUILD_TESTS_WSCHAT_USE_PROBUF OR TOBASA_BUILD_CHAT_MODULE)
-      set(PROTOBUF_INCLUDE_DIR ${TOBASA_PROTOBUF_DIR}/include)
-      message(STATUS "tobasa Protobuf include dir     : ${PROTOBUF_INCLUDE_DIR}")
-   endif()
+if(TOBASA_BUILD_TESTS_WSCHAT_USE_PROBUF OR TOBASA_BUILD_CHAT_MODULE)
+   include("${TOBASA_FRAMEWORK_ROOTDIR}/cmake/tobasa_protobuf.cmake")
+   tobasa_configure_protobuf()
 endif()
 
 if(TOBASA_BUILD_IN_MEMORY_RESOURCES)
@@ -99,16 +93,9 @@ if(TOBASA_BUILD_TESTS)
 endif()
 
 if(TOBASA_BUILD_TESTS_WSCHAT_USE_PROBUF OR TOBASA_BUILD_CHAT_MODULE)
-   if(TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG)
-      target_link_libraries(${PROJECT_NAME} PRIVATE protobuf::libprotobuf)
-   else()
-      if (MSVC)
-         target_link_libraries( ${PROJECT_NAME} PRIVATE $<$<CONFIG:Debug>:${TOBASA_PROTOBUF_DIR}/debug/lib/libprotobufd.lib>$<$<CONFIG:Release>:${TOBASA_PROTOBUF_DIR}/lib/libprotobuf.lib>  )
-      else()
-         target_link_libraries( ${PROJECT_NAME} PRIVATE ${TOBASA_PROTOBUF_DIR}/lib/libprotobuf.a )
-      endif()
-      
-      target_include_directories( ${PROJECT_NAME} PRIVATE ${PROTOBUF_INCLUDE_DIR} )
+   target_link_libraries(${PROJECT_NAME} PRIVATE ${TOBASA_PROTOBUF_LIBRARIES})
+   if(TOBASA_PROTOBUF_INCLUDE_DIRS)
+      target_include_directories(${PROJECT_NAME} PRIVATE ${TOBASA_PROTOBUF_INCLUDE_DIRS})
    endif()
 
    if(TOBASA_BUILD_TESTS_WSCHAT_USE_PROBUF)
@@ -231,45 +218,6 @@ if(TOBASA_BUILD_LIS_ENGINE)
    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy_directory
          ${PROJECT_SOURCE_DIR}/views_lis/lis/ $<TARGET_FILE_DIR:${PROJECT_NAME}>/views/lis/)
-endif()
-
-
-# Copy libpq required shared libraries, only when linking dynamically with libpq from PostgreSql binary dist
-# If we link with statically compiled libpq, we don't need these dlls
-# -------------------------------------------------------
-if(TOBASA_SQL_USE_PGSQL AND MSVC AND NOT TOBASA_BUILD_WITH_VCPKG)
-   # For Pgsql 11.7 x64
-   if( ${TOBASA_LIBPQ_DIR} STREQUAL "D:/programs/PostgreSQL/11.7_x64" )
-      message(STATUS "tobasa webservice Use libpq from: ${TOBASA_LIBPQ_DIR} - ${PROJECT_NAME}")
-      set(LIBPQ_BIN_DLLS libcrypto-1_1-x64.dll libiconv-2.dll libintl-9.dll libpq.dll libssl-1_1-x64.dll libwinpthread-1.dll)
-
-      foreach(DLL IN LISTS LIBPQ_BIN_DLLS)
-         add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy ${TOBASA_LIBPQ_DIR}/bin/${DLL} $<TARGET_FILE_DIR:${PROJECT_NAME}>/)
-      endforeach()
-   endif()
-
-   # For Pgsql 10.19 x32
-   if( ${TOBASA_LIBPQ_DIR} STREQUAL "D:/programs/PostgreSQL/10.19_x86" )
-      message(STATUS "tobasa webservice Use libpq from: ${TOBASA_LIBPQ_DIR} - ${PROJECT_NAME}")
-      set(LIBPQ_BIN_DLLS libpq.dll libintl-8.dll libiconv-2.dll libcrypto-1_1.dll libssl-1_1.dll)
-
-      foreach(DLL IN LISTS LIBPQ_BIN_DLLS)
-         add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy ${TOBASA_LIBPQ_DIR}/bin/${DLL} $<TARGET_FILE_DIR:${PROJECT_NAME}>/)
-      endforeach()
-   endif()
-endif()
-
-
-# Copy libmariadb.dll
-# -------------------------------------------------------
-if(TOBASA_SQL_USE_MYSQL AND TOBASA_SQL_USE_MARIADB_DLL)
-   if(MSVC AND NOT TOBASA_BUILD_WITH_VCPKG AND NOT TOBASA_SQL_USE_PREBUILT_MARIADB)
-      add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-         COMMAND ${CMAKE_COMMAND} -E copy
-         ${TOBASA_FRAMEWORK_BINARY_DIR}/bin/$<$<CONFIG:Debug>:Debug>$<$<CONFIG:Release>:Release>/libmariadb.dll $<TARGET_FILE_DIR:${PROJECT_NAME}>/)
-   endif()
 endif()
 
 

@@ -43,7 +43,11 @@ macro(tobasa_configure_mariadb_client)
       endif()
 
    else()
-      # Build from source
+      if(NOT TOBASA_OPENSSL_FOUND)
+         include("${TOBASA_FRAMEWORK_ROOTDIR}/cmake/tobasa_openssl.cmake")
+         tobasa_configure_openssl()
+      endif()
+
       set_and_save_cmake_pic_state()
 
       if(MSVC AND DEFINED TOBASA_OPENSSL_DIR)
@@ -63,7 +67,13 @@ macro(tobasa_configure_mariadb_client)
       set(INSTALL_PLUGINDIR   plugins/libmariadb) # TO avoid error at src/ext/mariadb-connector-c/cmake/install_plugins.cmake:11
       #set(CLIENT_PLUGIN_mysql_clear_password DYNAMIC)
 
-      find_package(OpenSSL REQUIRED)              # Use OpenSSL for TLS.
+      if(TOBASA_OPENSSL_FOUND)
+         set(OPENSSL_INCLUDE_DIR    "${TOBASA_OPENSSL_INCLUDE_DIRS}")
+         set(OPENSSL_SSL_LIBRARY    "${TOBASA_OPENSSL_SSL_LIBRARY}")
+         set(OPENSSL_CRYPTO_LIBRARY "${TOBASA_OPENSSL_CRYPTO_LIBRARY}")
+      else()
+         find_package(OpenSSL REQUIRED)              # Use OpenSSL for TLS.
+      endif()
       set(WITH_SSL OPENSSL CACHE STRING "" FORCE)
 
       # -----------------------------------------------------------
@@ -82,11 +92,19 @@ macro(tobasa_configure_mariadb_client)
          include(FetchContent)
          FetchContent_Declare(
             mariadb-connector-c
-            GIT_REPOSITORY https://github.com/mariadb-corporation/mariadb-connector-c.git
-            GIT_TAG        "${MARIADB_VERSION_TAG}"
-            GIT_SHALLOW    TRUE
+            #GIT_REPOSITORY https://github.com/mariadb-corporation/mariadb-connector-c.git
+            #GIT_TAG        "${MARIADB_VERSION_TAG}"
+            #GIT_SHALLOW    TRUE
+            URL "https://github.com/mariadb-corporation/mariadb-connector-c/archive/refs/tags/${MARIADB_VERSION_TAG}.tar.gz"
+            EXCLUDE_FROM_ALL
          )
          FetchContent_MakeAvailable(mariadb-connector-c)
+      endif()
+
+      if(TOBASA_OPENSSL_TARGET AND TARGET "${TOBASA_OPENSSL_TARGET}")
+         if(TARGET mariadb_obj)
+            add_dependencies(mariadb_obj ${TOBASA_OPENSSL_TARGET})
+         endif()
       endif()
 
       if(WIN32)
