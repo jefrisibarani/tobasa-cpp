@@ -100,25 +100,42 @@ function(configure_tobasa_target target)
       PRIVATE ${MY_HEADERS_LIST})
 
    target_include_directories(${target}
-      PUBLIC ${TOBASA_EXTERNAL_DEPS_DIR}/nlohmann/include
-      PUBLIC ${TOBASA_EXTERNAL_DEPS_DIR}/utf8cpp/include
-      PUBLIC ${PROJECT_SOURCE_DIR}/include)
+      PUBLIC $<BUILD_INTERFACE:${TOBASA_EXTERNAL_DEPS_DIR}/nlohmann/include>
+      PUBLIC $<BUILD_INTERFACE:${TOBASA_EXTERNAL_DEPS_DIR}/utf8cpp/include>
+      PUBLIC $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+      PUBLIC $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/include>
+      PUBLIC $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+
+   target_link_libraries(${target} PUBLIC
+      "$<INSTALL_INTERFACE:TobasaDeps::nlohmann>"
+      "$<INSTALL_INTERFACE:TobasaDeps::utf8cpp>")
 
    if(NOT TOBASA_USE_STD_TEXT_FORMATTING)
       if(TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG)
-         target_link_libraries(${target} PUBLIC fmt::fmt)
+         target_link_libraries(${target} PUBLIC
+            "$<BUILD_INTERFACE:fmt::fmt>"
+            "$<INSTALL_INTERFACE:TobasaDeps::fmt>")
       else()
          message(STATUS "tobasa Using bundled Formatting fmt library")
-         target_link_libraries(${target} PUBLIC fmt::fmt)
+         target_link_libraries(${target} PUBLIC
+            "$<BUILD_INTERFACE:fmt::fmt>"
+            "$<INSTALL_INTERFACE:TobasaDeps::fmt>")
       endif()
    endif()
 
    if(NOT TOBASA_USE_STD_CALENDAR_TZONE)
       if(NOT TOBASA_USE_BUNDLED_TZ_LIB)
-         target_link_libraries(${target} PUBLIC date::date date::date-tz)
+         target_link_libraries(${target} PUBLIC
+            "$<BUILD_INTERFACE:date::date>"
+            "$<BUILD_INTERFACE:date::date-tz>"
+            "$<INSTALL_INTERFACE:TobasaDeps::date>")
       else()
-         target_include_directories(${target} PUBLIC ${TOBASA_EXTERNAL_DEPS_DIR}/date/include)
-         target_link_libraries(${target} PUBLIC timezone)
+         target_include_directories(${target} PUBLIC
+            "$<BUILD_INTERFACE:${TOBASA_EXTERNAL_DEPS_DIR}/date/include>")
+         target_link_libraries(${target} PUBLIC
+            "$<BUILD_INTERFACE:timezone>"
+            "$<INSTALL_INTERFACE:Tobasa::timezone>"
+            "$<INSTALL_INTERFACE:TobasaDeps::date_headers>")
 
          if(WIN32)
             if(TOBASA_BUILD_IN_MEMORY_TZDB)
@@ -136,7 +153,9 @@ function(configure_tobasa_target target)
    endif()
 
    if(TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG)
-      target_link_libraries(${target} PRIVATE spdlog::spdlog)
+      target_link_libraries(${target} PRIVATE
+         "$<BUILD_INTERFACE:spdlog::spdlog>"
+         "$<INSTALL_INTERFACE:TobasaDeps::spdlog>")
    else()
       message(STATUS "${target} use bundled spdlog")
       target_include_directories(${target} PRIVATE ${TOBASA_SPDLOG_INCLUDE_DIRS})
@@ -186,6 +205,7 @@ source_group(
    TREE ${PROJECT_SOURCE_DIR}/src
    PREFIX "Source Files"
    FILES ${MY_SOURCES_LIST} )
+
 
 if(TOBASA_BUILD_TESTS)
    add_subdirectory(tests)

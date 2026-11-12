@@ -39,19 +39,23 @@ target_sources(${TOBASA_MODULE_TARGET}
 
 if(NOT TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
    target_link_libraries(${TOBASA_MODULE_TARGET}
-      PRIVATE tobasa
-      PRIVATE tobasasql
-      PRIVATE tobasahttp)
+      PUBLIC "$<BUILD_INTERFACE:tobasa>"
+      PUBLIC "$<BUILD_INTERFACE:tobasasql>"
+      PUBLIC "$<BUILD_INTERFACE:tobasahttp>"
+      PUBLIC "$<INSTALL_INTERFACE:Tobasa::tobasa>"
+      PUBLIC "$<INSTALL_INTERFACE:Tobasa::tobasasql>"
+      PUBLIC "$<INSTALL_INTERFACE:Tobasa::tobasahttp>")
 endif()
 
 target_include_directories(${TOBASA_MODULE_TARGET}
-   PUBLIC ${JWTCPP_INCLUDE_DIR}
-   PUBLIC ${PROJECT_SOURCE_DIR}/include
-   PUBLIC ${PROJECT_SOURCE_DIR}/src )
+   PUBLIC "$<BUILD_INTERFACE:${JWTCPP_INCLUDE_DIR}>"
+   PUBLIC "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
+   PUBLIC "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src>"
+   PUBLIC "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
 
-if(TOBASA_BUILD_TESTS)
-   add_subdirectory(tests)
-endif()
+target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+   "$<INSTALL_INTERFACE:TobasaDeps::jwt_cpp>"
+   "$<INSTALL_INTERFACE:TobasaDeps::nlohmann>")
 
 
 if(CMAKE_CXX20_COMPILE_FEATURES)
@@ -81,3 +85,8 @@ source_group(
    TREE ${PROJECT_SOURCE_DIR}/src
    PREFIX "Source Files"
    FILES ${MY_SOURCES_LIST} )
+
+
+if(TOBASA_BUILD_TESTS)
+   add_subdirectory(tests)
+endif()

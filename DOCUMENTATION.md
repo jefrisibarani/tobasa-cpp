@@ -9,7 +9,8 @@ These technical notes explain internal subsystem behavior, startup, and executio
 | Document | What it covers |
 | --- | --- |
 | [`plugin.md`](dev_notes/plugin.md) | Plugin factories, dynamic loading, lifecycle, lookup, and app-server session-store plugins. |
-| [`third_party_libraries.md`](dev_notes/third_party_libraries.md) | Bundle, discovered, and prebuilt dependencies, including provider and linkage behavior across Tobasa build modes. |
+| [`third_party_libraries.md`](dev_notes/third_party_libraries.md) | Bundled, discovered, and prebuilt dependencies, including provider and linkage behavior across Tobasa build modes. |
+| [`_dependencies_install.md`](dev_notes/_dependencies_install.md) | Install-rule availability for dependencies configured by Tobasa's `tobasa_configure_*` macros and the SDK's external-dependency policy. |
 | [`http_connection_cleanup_flow.md`](dev_notes/http_connection_cleanup_flow.md) | How an HTTP connection is removed after the browser closes it or the socket reports an error. |
 | [`http_server_request_handling_flow.md`](dev_notes/http_server_request_handling_flow.md) | Low-level HTTP/1.x parsing, connection registration, and request processing. |
 | [`sse_connection_cleanup_flow.md`](dev_notes/sse_connection_cleanup_flow.md) | How an SSE connection is removed after the client disconnects. |

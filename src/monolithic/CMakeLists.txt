@@ -9,6 +9,7 @@ set(TOBASA_MONOLITHIC_COMPONENTS
    tobasadicom)
 
 add_library(tobasa_monolithic SHARED)
+set_target_properties(tobasa_monolithic PROPERTIES EXPORT_NAME monolithic)
 target_compile_definitions(tobasa_monolithic PRIVATE
    TBS_SHARED
    TBS_HTTP_SHARED

@@ -5,7 +5,7 @@ cmake_policy(SET CMP0091 NEW)
 
 # When OFF, build Tobasa as static libraries and link against the static MSVC runtime
 option(TOBASA_BUILD_SHARED_LIB 
-      "Build Tobasa as a shared library and use the dynamic MSVC runtime" ON)
+      "Build Tobasa as a shared library and use the dynamic MSVC runtime" OFF)
 
 # Build Tobasa as single shared library
 CMAKE_DEPENDENT_OPTION(TOBASA_BUILD_MONOLITHIC_SHARED_LIB
@@ -85,6 +85,8 @@ endif()
 project(TobasaFramework VERSION 1.0
    DESCRIPTION "Modular C++ libraries for building HTTP services, SQL-backed applications, and laboratory instrument integrations")
 
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -124,25 +126,25 @@ if(MSVC AND NOT TOBASA_BUILD_WITH_VCPKG)
 
    # When these PREBUILT lib OFF, we build from source
    # ------------------------------------------------------
-   set(TOBASA_USE_PREBUILT_ZLIB         OFF CACHE BOOL "")
-   set(TOBASA_USE_PREBUILT_MINIZIP      OFF CACHE BOOL "")
-   set(TOBASA_USE_PREBUILT_SQLITE3      OFF CACHE BOOL "")
-   set(TOBASA_USE_PREBUILT_OPENSSL      OFF CACHE BOOL "")
-   set(TOBASA_USE_PREBUILT_PROTOBUF     OFF CACHE BOOL "")
-   set(TOBASA_HTTP_USE_PREBUILT_NGHTTP2 OFF CACHE BOOL "")
-   set(TOBASA_SQL_USE_PREBUILT_MARIADB  OFF CACHE BOOL "")
-   set(TOBASA_SQL_USE_PREBUILT_LIBPQ    OFF CACHE BOOL "")
+   set(TOBASA_USE_PREBUILT_ZLIB          OFF CACHE BOOL "")
+   set(TOBASA_USE_PREBUILT_MINIZIP       OFF CACHE BOOL "")
+   set(TOBASA_USE_PREBUILT_SQLITE3       OFF CACHE BOOL "")
+   set(TOBASA_USE_PREBUILT_OPENSSL       OFF CACHE BOOL "")
+   set(TOBASA_USE_PREBUILT_PROTOBUF      OFF CACHE BOOL "")
+   set(TOBASA_HTTP_USE_PREBUILT_NGHTTP2  OFF CACHE BOOL "")
+   set(TOBASA_SQL_USE_PREBUILT_MARIADB   OFF CACHE BOOL "")
+   set(TOBASA_SQL_USE_PREBUILT_LIBPQ     OFF CACHE BOOL "")
    # ------------------------------------------------------
 
-   set(TOBASA_ZLIB_DIR      ${TOBASA_ZLIB_DIR_DEF} )
-   set(TOBASA_MINIZIP_DIR   ${TOBASA_MINIZIP_DIR_DEF} )
-   set(TOBASA_SQLITE3_DIR   ${TOBASA_SQLITE3_DIR_DEF} )
-   set(TOBASA_OPENSSL_DIR   ${TOBASA_OPENSSL_DIR_DEF} )
+   set(TOBASA_ZLIB_DIR          ${TOBASA_ZLIB_DIR_DEF} )
+   set(TOBASA_MINIZIP_DIR       ${TOBASA_MINIZIP_DIR_DEF} )
+   set(TOBASA_SQLITE3_DIR       ${TOBASA_SQLITE3_DIR_DEF} )
+   set(TOBASA_OPENSSL_DIR       ${TOBASA_OPENSSL_DIR_DEF} )
 
-   set(TOBASA_LIBPQ_DIR     ${TOBASA_LIBPQ_DIR_DEF} )
-   set(TOBASA_MARIADB_DIR   ${TOBASA_MARIADB_DIR_DEF})
-   set(TOBASA_PROTOBUF_DIR  ${TOBASA_PROTOBUF_DIR_DEF} ) # chat
-   set(TOBASA_HTTP2_DIR     ${TOBASA_HTTP2_DIR_DEF} )
+   set(TOBASA_LIBPQ_DIR         ${TOBASA_LIBPQ_DIR_DEF} )
+   set(TOBASA_MARIADB_DIR       ${TOBASA_MARIADB_DIR_DEF} )
+   set(TOBASA_PROTOBUF_DIR      ${TOBASA_PROTOBUF_DIR_DEF} ) # chat
+   set(TOBASA_HTTP2_DIR         ${TOBASA_HTTP2_DIR_DEF} )
 
 elseif(NOT WIN32)
    set(TOBASA_PROTOBUF_DIR  ${TOBASA_PROTOBUF_DIR_DEF} )
@@ -166,6 +168,16 @@ if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
 endif()
 
 
+# Ensure all dependency targets are available for INSTALL_INTERFACE property
+foreach(_dependency IN ITEMS
+   asio  nlohmann  utf8cpp     jwt_cpp  fmt         date_headers  date  openssl
+   zlib  nghttp2   postgresql  sqlite3  sqlite3mc   mariadb       odbc  spdlog )
+   if(NOT TARGET TobasaDeps::${_dependency})
+      add_library(TobasaDeps::${_dependency} INTERFACE IMPORTED GLOBAL)
+   endif()
+endforeach()
+
+
 # Zlib library
 include(cmake/tobasa_zlib.cmake)
 tobasa_configure_zlib()
@@ -174,6 +186,7 @@ tobasa_configure_zlib()
 # SQLite3 library
 include(cmake/tobasa_sqlite3.cmake)
 tobasa_configure_sqlite3()
+
 
 # OpenSSL library
 include(cmake/tobasa_openssl.cmake)
@@ -191,7 +204,6 @@ add_compile_options(
 # -------------------------------------------------------
 # Projects to build
 # -------------------------------------------------------
-
 if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
    add_subdirectory(src/monolithic)
 endif()
@@ -215,6 +227,131 @@ endif()
 add_subdirectory(src/samples)
 
 
+
+# -------------------------------------------------------
+# Tobasa install rules
+# -------------------------------------------------------
+set(TOBASA_INSTALL_TARGETS tobasa tobasasql tobasahttp tobasaweb)
+if(TOBASA_BUILD_LIS_ENGINE)
+   list(APPEND TOBASA_INSTALL_TARGETS tobasalis)
+endif()
+if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
+   list(APPEND TOBASA_INSTALL_TARGETS tobasa_monolithic)
+endif()
+if(TARGET timezone)
+   list(APPEND TOBASA_INSTALL_TARGETS timezone)
+endif()
+
+install(TARGETS ${TOBASA_INSTALL_TARGETS}
+   EXPORT TobasaTargets
+   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT TobasaSDK
+   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT TobasaSDK
+   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT TobasaSDK)
+
+install(DIRECTORY src/tobasa/include/
+   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}     COMPONENT TobasaSDK)
+install(DIRECTORY src/tobasasql/include/
+   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}     COMPONENT TobasaSDK)
+install(DIRECTORY src/tobasahttp/include/
+   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}     COMPONENT TobasaSDK)
+install(DIRECTORY src/tobasaweb/include/
+   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}     COMPONENT TobasaSDK)
+
+if(TOBASA_BUILD_LIS_ENGINE)
+   install(DIRECTORY src/tobasalis/include/
+      DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}  COMPONENT TobasaSDK)
+endif()
+
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/include/tobasa/tobasa_config.h"
+   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/tobasa COMPONENT TobasaSDK)
+
+set(TOBASA_PACKAGE_NEEDS_FMT                 OFF)
+if(NOT TOBASA_USE_STD_TEXT_FORMATTING)
+   set(TOBASA_PACKAGE_NEEDS_FMT              ON)
+endif()
+
+set(TOBASA_PACKAGE_NEEDS_DATE                OFF)
+set(TOBASA_PACKAGE_NEEDS_DATE_HEADERS        OFF)
+if(NOT TOBASA_USE_STD_CALENDAR_TZONE)
+   if(TOBASA_USE_BUNDLED_TZ_LIB)
+      set(TOBASA_PACKAGE_NEEDS_DATE_HEADERS  ON)
+   else()
+      set(TOBASA_PACKAGE_NEEDS_DATE          ON)
+   endif()
+endif()
+
+set(TOBASA_PACKAGE_NEEDS_OPENSSL             ON)
+set(TOBASA_PACKAGE_NEEDS_ZLIB                ON)
+set(TOBASA_PACKAGE_NEEDS_NGHTTP2             ${TOBASA_HTTP_USE_HTTP2})
+set(TOBASA_PACKAGE_USE_NGHTTP2_MODULE        OFF)
+
+if(TOBASA_BUILD_WITH_VCPKG AND TOBASA_HTTP_USE_HTTP2)
+   set(TOBASA_PACKAGE_USE_NGHTTP2_MODULE     ON)
+endif()
+
+set(TOBASA_PACKAGE_NEEDS_POSTGRESQL          ${TOBASA_SQL_USE_PGSQL})
+set(TOBASA_PACKAGE_NEEDS_ODBC                ${TOBASA_SQL_USE_ODBC})
+set(TOBASA_PACKAGE_NEEDS_MARIADB             ${TOBASA_SQL_USE_MYSQL})
+set(TOBASA_PACKAGE_NEEDS_VCPKG_MARIADB       OFF)
+
+if(TOBASA_BUILD_WITH_VCPKG AND TOBASA_SQL_USE_MYSQL)
+   set(TOBASA_PACKAGE_NEEDS_VCPKG_MARIADB    ON)
+   set(TOBASA_PACKAGE_NEEDS_MARIADB          OFF)
+endif()
+
+set(TOBASA_PACKAGE_MARIADB_DLL               ${TOBASA_SQL_USE_MARIADB_DLL})
+set(TOBASA_PACKAGE_NEEDS_SQLITE3             OFF)
+set(TOBASA_PACKAGE_NEEDS_SQLITE3MC           OFF)
+set(TOBASA_PACKAGE_NEEDS_VCPKG_SQLITE        OFF)
+
+if(TOBASA_SQL_USE_SQLITE)
+   if(TOBASA_USE_SQLITE3_MC)
+      set(TOBASA_PACKAGE_NEEDS_SQLITE3MC     ON)
+      set(TOBASA_PACKAGE_SQLITE3MC_TARGET    "${_SQLITE3_MC_LIB}")
+   elseif(TOBASA_BUILD_WITH_VCPKG)
+      set(TOBASA_PACKAGE_NEEDS_VCPKG_SQLITE  ON)
+   else()
+      set(TOBASA_PACKAGE_NEEDS_SQLITE3       ON)
+   endif()
+endif()
+
+set(TOBASA_PACKAGE_NEEDS_SPDLOG              OFF)
+if(NOT TOBASA_BUILD_SHARED_LIB
+   AND (TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG))
+   set(TOBASA_PACKAGE_NEEDS_SPDLOG           ON)
+endif()
+
+configure_package_config_file(
+   "${CMAKE_CURRENT_SOURCE_DIR}/cmake/TobasaConfig.cmake.in"
+   "${CMAKE_CURRENT_BINARY_DIR}/TobasaConfig.cmake"
+   INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/Tobasa")
+
+write_basic_package_version_file(
+   "${CMAKE_CURRENT_BINARY_DIR}/TobasaConfigVersion.cmake"
+   VERSION "${PROJECT_VERSION}"
+   COMPATIBILITY SameMajorVersion)
+
+install(EXPORT TobasaTargets
+   FILE TobasaTargets.cmake
+   NAMESPACE Tobasa::
+   DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/Tobasa"
+   COMPONENT TobasaSDK)
+
+install(FILES
+   "${CMAKE_CURRENT_BINARY_DIR}/TobasaConfig.cmake"
+   "${CMAKE_CURRENT_BINARY_DIR}/TobasaConfigVersion.cmake"
+   DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/Tobasa"
+   COMPONENT TobasaSDK)
+
+if(TOBASA_PACKAGE_USE_NGHTTP2_MODULE)
+   install(FILES src/tobasahttp/cmake/modules/FindNGHTTP2.cmake
+      DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/Tobasa/modules"
+      COMPONENT TobasaSDK)
+endif()
+
+
+# -------------------------------------------------------
+# Emit some infos
 # -------------------------------------------------------
 if(TOBASA_BUILD_WITH_VCPKG)
    message(STATUS "tobasa Using VCPKG as CMake toolchain")

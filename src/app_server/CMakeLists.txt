@@ -114,9 +114,6 @@ endif()
 
 # -------------------------------------------------------
 if(MSVC)
-   #set_property(TARGET ${PROJECT_NAME} PROPERTY
-   #   MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-
    target_link_libraries( ${PROJECT_NAME}
       PRIVATE ws2_32
       PRIVATE mswsock )

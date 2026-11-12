@@ -4,7 +4,7 @@ Tobasa uses CMake. Configure the build from the repository root, then build the 
 
 ## Prerequisites
 
-- CMake 3.14 or newer.
+- CMake 3.24 or newer.
 - A C++17-capable compiler. The repository has Windows/MSVC and Linux/GCC build paths.
 
 ### Tested Environments
@@ -74,6 +74,7 @@ cmake --build build --parallel
 
 For a Debug build, configure a separate directory with `-DCMAKE_BUILD_TYPE=Debug`. The `build_all.sh` helper does this in `build_d` and `build_r`.
 
+
 ## Main Build Options
 
 Options and defaults are defined in the top-level `CMakeLists.txt`. Pass overrides to `cmake -S . -B build`.
@@ -105,7 +106,7 @@ cmake -S . -B build-static \
    -DTOBASA_BUILD_TESTS=OFF \
    -DTOBASA_HTTP_USE_HTTP2=OFF
 
-# One shared Tobasa library (CMake 3.13 or newer)
+# One shared Tobasa library (CMake 3.24 or newer)
 cmake -S . -B build-monolithic \
    -DTOBASA_BUILD_SHARED_LIB=ON \
    -DTOBASA_BUILD_MONOLITHIC_SHARED_LIB=ON
@@ -139,3 +140,29 @@ These options control Tobasa targets. Dependency selection and linkage are
 configured separately; see [Dependency Setup](#dependency-setup). On Windows,
 the VCPKG triplet uses the mode prefix `static`, `tbs-shared`, or
 `tbs-shared-monolithic`, followed by the Visual Studio version.
+
+
+## Install the SDK
+
+The `TobasaSDK` install component contains Tobasa libraries, public headers,
+generated configuration headers, and CMake package files. Build the libraries
+before installing:
+
+```bash
+cmake -S . -B build-sdk -DCMAKE_INSTALL_PREFIX=<install-prefix>
+cmake --build build-sdk --config Release --parallel
+cmake --install build-sdk --config Release --component TobasaSDK
+```
+
+The SDK does not bundle third-party dependencies. Install the dependencies
+enabled in the Tobasa build separately and make them discoverable to CMake
+(and pkg-config where used). 
+
+```cmake
+find_package(Tobasa CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE Tobasa::tobasaweb)
+```
+
+Set `Tobasa_DIR` to the installed `lib/cmake/Tobasa` directory, or add the
+install prefix to `CMAKE_PREFIX_PATH`, when it is not in CMake's default
+search paths.

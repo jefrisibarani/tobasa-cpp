@@ -16,13 +16,16 @@ macro(tobasa_configure_date_and_timezone_lib)
       endif()
 
       add_library(timezone STATIC)
+      set_target_properties(timezone PROPERTIES EXPORT_NAME timezone)
+      add_library(Tobasa::timezone ALIAS timezone)
       target_sources( timezone PRIVATE ${TOBASA_EXTERNAL_DEPS_DIR}/date/src/tz.cpp )
       
       if(TOBASA_BUILD_IN_MEMORY_TZDB)
          target_sources( timezone PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/resources/tzdata_assets.cpp )
       endif()   
 
-      target_include_directories(timezone PRIVATE ${TOBASA_EXTERNAL_DEPS_DIR}/date/include )
+      target_include_directories(timezone PRIVATE
+         $<BUILD_INTERFACE:${TOBASA_EXTERNAL_DEPS_DIR}/date/include>)
 
       if(TOBASA_BUILD_IN_MEMORY_TZDB)
          target_include_directories(timezone 

@@ -109,8 +109,11 @@ if(NOT TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
 endif()
 
 if(TOBASA_SQL_USE_PGSQL)
-   target_include_directories(${TOBASA_MODULE_TARGET} PUBLIC ${TOBASA_LIBPQ_INCLUDE_DIRS})
-   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC ${TOBASA_LIBPQ_LIBRARIES})
+   target_include_directories(${TOBASA_MODULE_TARGET} PUBLIC
+      "$<BUILD_INTERFACE:${TOBASA_LIBPQ_INCLUDE_DIRS}>")
+   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+      "$<BUILD_INTERFACE:${TOBASA_LIBPQ_LIBRARIES}>"
+      "$<INSTALL_INTERFACE:TobasaDeps::postgresql>")
    target_compile_definitions(${TOBASA_MODULE_TARGET} PUBLIC TOBASA_SQL_USE_PGSQL)
 endif()
 
@@ -119,8 +122,17 @@ if(TOBASA_SQL_USE_ADODB AND MSVC)
 endif()
 
 if(TOBASA_SQL_USE_SQLITE)
-   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC ${TOBASA_SQLITE3_LIBRARIES})
-   target_include_directories(${TOBASA_MODULE_TARGET} PUBLIC ${TOBASA_SQLITE3_INCLUDE_DIRS} )
+   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+      "$<BUILD_INTERFACE:${TOBASA_SQLITE3_LIBRARIES}>")
+   if(TOBASA_USE_SQLITE3_MC)
+      target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+         "$<INSTALL_INTERFACE:TobasaDeps::sqlite3mc>")
+   else()
+      target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+         "$<INSTALL_INTERFACE:TobasaDeps::sqlite3>")
+   endif()
+   target_include_directories(${TOBASA_MODULE_TARGET} PUBLIC
+      "$<BUILD_INTERFACE:${TOBASA_SQLITE3_INCLUDE_DIRS}>")
    target_compile_definitions(${TOBASA_MODULE_TARGET} PUBLIC TOBASA_SQL_USE_SQLITE)
    if(TOBASA_USE_SQLITE3_MC)
       target_compile_definitions(${TOBASA_MODULE_TARGET} PUBLIC TOBASA_SQL_USE_SQLITE3_MC)
@@ -128,7 +140,9 @@ if(TOBASA_SQL_USE_SQLITE)
 endif()
 
 if(TOBASA_SQL_USE_ODBC)
-   target_link_libraries(${TOBASA_MODULE_TARGET} PRIVATE ${ODBC_LIBRARIES})
+   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+      "$<BUILD_INTERFACE:ODBC::ODBC>"
+      "$<INSTALL_INTERFACE:TobasaDeps::odbc>")
    target_compile_definitions(${TOBASA_MODULE_TARGET} PUBLIC TOBASA_SQL_USE_ODBC)
    if(MSVC)
       target_compile_definitions(${TOBASA_MODULE_TARGET} PUBLIC WIN32_LEAN_AND_MEAN )
@@ -136,19 +150,20 @@ if(TOBASA_SQL_USE_ODBC)
 endif()
 
 if(TOBASA_SQL_USE_MYSQL)
-   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC ${TOBASA_MARIADB_LIBRARIES})
-   target_include_directories(${TOBASA_MODULE_TARGET} PUBLIC ${TOBASA_MARIADB_INCLUDE_DIRS})
+   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+      "$<BUILD_INTERFACE:${TOBASA_MARIADB_LIBRARIES}>"
+      "$<INSTALL_INTERFACE:TobasaDeps::mariadb>")
+   target_include_directories(${TOBASA_MODULE_TARGET} PUBLIC
+      "$<BUILD_INTERFACE:${TOBASA_MARIADB_INCLUDE_DIRS}>")
    target_compile_definitions(${TOBASA_MODULE_TARGET} PUBLIC TOBASA_SQL_USE_MYSQL)
    if(TOBASA_SQL_USE_MARIADB_DLL)
       target_compile_definitions(${TOBASA_MODULE_TARGET} PUBLIC TOBASA_SQL_USE_MYSQL TOBASA_SQL_USE_MARIADB_DLL)
    endif()
 endif()
 
-target_include_directories(${TOBASA_MODULE_TARGET} PUBLIC ${PROJECT_SOURCE_DIR}/include )
-
-if(TOBASA_BUILD_TESTS)
-   add_subdirectory(tests)
-endif()
+target_include_directories(${TOBASA_MODULE_TARGET}
+   PUBLIC $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+   PUBLIC $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
 
 if(MSVC)
@@ -181,8 +196,7 @@ source_group(
          ${TOBASASQL_ADODB_SOURCES_LIST}
          ${TOBASASQL_ODBC_SOURCES_LIST}
          ${TOBASASQL_SQLITE_SOURCES_LIST}
-         ${TOBASASQL_MARIADB_SOURCES_LIST}
-   )
+         ${TOBASASQL_MARIADB_SOURCES_LIST} )
 
 # Show filtered headers in IDE
 source_group(
@@ -193,5 +207,8 @@ source_group(
          ${TOBASASQL_ADODB_HEADERS_LIST}
          ${TOBASASQL_ODBC_HEADERS_LIST}
          ${TOBASASQL_SQLITE_HEADERS_LIST}
-         ${TOBASASQL_MARIADB_HEADERS_LIST}
-   )
+         ${TOBASASQL_MARIADB_HEADERS_LIST} )
+
+if(TOBASA_BUILD_TESTS)
+   add_subdirectory(tests)
+endif()

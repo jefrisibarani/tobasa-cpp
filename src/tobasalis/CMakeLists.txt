@@ -38,16 +38,18 @@ target_sources(${TOBASA_MODULE_TARGET}
    PRIVATE ${MY_HEADERS_LIST})
 
 if(NOT TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
-   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC tobasa)
+   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+      "$<BUILD_INTERFACE:tobasa>"
+      "$<INSTALL_INTERFACE:Tobasa::tobasa>")
 endif()
 
 target_include_directories(${TOBASA_MODULE_TARGET}
-   PUBLIC ${ASIO_INCLUDE_DIR}
-   PUBLIC ${PROJECT_SOURCE_DIR}/include )
+   PUBLIC "$<BUILD_INTERFACE:${ASIO_INCLUDE_DIR}>"
+   PUBLIC "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>"
+   PUBLIC "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
 
-if(TOBASA_BUILD_TESTS)
-   add_subdirectory(tests)
-endif()
+target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+   "$<INSTALL_INTERFACE:TobasaDeps::asio>")
 
 target_compile_definitions(${TOBASA_MODULE_TARGET}
    PUBLIC ASIO_STANDALONE
@@ -84,3 +86,7 @@ source_group(
    TREE ${PROJECT_SOURCE_DIR}/src
    PREFIX "Source Files"
    FILES ${MY_SOURCES_LIST} )
+
+if(TOBASA_BUILD_TESTS)
+   add_subdirectory(tests)
+endif()
