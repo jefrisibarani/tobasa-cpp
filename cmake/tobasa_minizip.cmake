@@ -1,4 +1,31 @@
 macro(tobasa_configure_minizip)
+   set(_TOBASA_MINIZIP_SYSTEM_FOUND FALSE)
+
+   if( (TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG) AND
+      NOT TOBASA_ZLIB_BUILT_FROM_SOURCE AND NOT TOBASA_USE_PREBUILT_MINIZIP)
+      if(TOBASA_BUILD_WITH_VCPKG)
+         find_package(unofficial-minizip ${TOBASA_MINIZIP_VERSION_MIN} CONFIG QUIET)
+         if(unofficial-minizip_FOUND)
+            set(_TOBASA_MINIZIP_SYSTEM_FOUND TRUE)
+         endif()
+      else()
+         find_package(minizip ${TOBASA_MINIZIP_VERSION_MIN} CONFIG QUIET)
+         if(minizip_FOUND)
+            set(_TOBASA_MINIZIP_SYSTEM_FOUND TRUE)
+         else()
+            find_package(PkgConfig QUIET)
+            if(PkgConfig_FOUND)
+               pkg_check_modules(MINIZIP QUIET IMPORTED_TARGET "minizip>=${TOBASA_MINIZIP_VERSION_MIN}")
+               if(MINIZIP_FOUND)
+                  set(_TOBASA_MINIZIP_SYSTEM_FOUND TRUE)
+               endif()
+            endif()
+         endif()
+      endif()
+      if(NOT _TOBASA_MINIZIP_SYSTEM_FOUND)
+         message(STATUS "tobasa Minizip ${TOBASA_MINIZIP_VERSION_MIN} or newer not found; building its source dependency")
+      endif()
+   endif()
 
    if(TOBASA_ZLIB_BUILT_FROM_SOURCE)
       if(TARGET MINIZIP::minizipstatic)
@@ -9,84 +36,90 @@ macro(tobasa_configure_minizip)
          message(FATAL_ERROR "Zlib was built from source, but no minizip target is available")
       endif()
 
-      if(DEFINED zlib_SOURCE_DIR)
-         set(TOBASA_MINIZIP_INCLUDE_DIRS "${zlib_SOURCE_DIR}/contrib")
-      else()
-         set(TOBASA_MINIZIP_INCLUDE_DIRS "${TOBASA_EXTERNAL_DEPS_DIR}/zlib/contrib")
-      endif()
+      set(TOBASA_MINIZIP_INCLUDE_DIRS "${TOBASA_ZLIB_SOURCE_DIR}/contrib")
       set(TOBASA_MINIZIP_FOUND TRUE)
 
    elseif(TOBASA_USE_PREBUILT_MINIZIP)
-      find_path(TOBASA_MINIZIP_INCLUDE_DIRS
-         NAMES minizip/zip.h zip.h
-         PATHS "${TOBASA_MINIZIP_DIR}/include"
-         NO_DEFAULT_PATH)
+      find_path(TOBASA_MINIZIP_INCLUDE_DIRS       NAMES minizip/zip.h zip.h PATHS "${TOBASA_MINIZIP_DIR}/include" NO_DEFAULT_PATH)
+      find_library(TOBASA_MINIZIP_LIBRARY_RELEASE NAMES minizips minizip    PATHS "${TOBASA_MINIZIP_DIR}/lib" NO_DEFAULT_PATH)
+      find_library(TOBASA_MINIZIP_LIBRARY_DEBUG   NAMES minizipsd minizipd minizips minizip
+         PATHS "${TOBASA_MINIZIP_DIR}/debug/lib" "${TOBASA_MINIZIP_DIR}/lib" NO_DEFAULT_PATH)
 
-      find_library(TOBASA_MINIZIP_LIBRARY_RELEASE
-         NAMES minizips minizip
-         PATHS "${TOBASA_MINIZIP_DIR}/lib"
-         NO_DEFAULT_PATH)
-      find_library(TOBASA_MINIZIP_LIBRARY_DEBUG
-         NAMES minizipsd minizipd minizips minizip
-         PATHS "${TOBASA_MINIZIP_DIR}/debug/lib" "${TOBASA_MINIZIP_DIR}/lib"
-         NO_DEFAULT_PATH)
-
-      if(NOT TOBASA_MINIZIP_INCLUDE_DIRS OR
-         NOT TOBASA_MINIZIP_LIBRARY_RELEASE OR
-         NOT TOBASA_MINIZIP_LIBRARY_DEBUG)
-         message(FATAL_ERROR
-            "Could not find prebuilt minizip under ${TOBASA_MINIZIP_DIR}")
+      if(NOT TOBASA_MINIZIP_INCLUDE_DIRS OR NOT TOBASA_MINIZIP_LIBRARY_RELEASE OR NOT TOBASA_MINIZIP_LIBRARY_DEBUG)
+         message(FATAL_ERROR "Could not find prebuilt minizip under ${TOBASA_MINIZIP_DIR}")
       endif()
 
-      set(TOBASA_MINIZIP_LIBRARIES
-         optimized "${TOBASA_MINIZIP_LIBRARY_RELEASE}"
-         debug "${TOBASA_MINIZIP_LIBRARY_DEBUG}")
+      set(TOBASA_MINIZIP_LIBRARIES optimized "${TOBASA_MINIZIP_LIBRARY_RELEASE}" debug "${TOBASA_MINIZIP_LIBRARY_DEBUG}")
       set(TOBASA_MINIZIP_FOUND TRUE)
 
-   elseif(TARGET MINIZIP::minizipstatic)
-      set(TOBASA_MINIZIP_LIBRARIES "MINIZIP::minizipstatic")
-      set(TOBASA_MINIZIP_INCLUDE_DIRS "${TOBASA_EXTERNAL_DEPS_DIR}/zlib/contrib/minizip")
-      set(TOBASA_MINIZIP_FOUND TRUE)
-
-   elseif(TARGET MINIZIP::minizip)
-      set(TOBASA_MINIZIP_LIBRARIES "MINIZIP::minizip")
-      set(TOBASA_MINIZIP_INCLUDE_DIRS "${TOBASA_EXTERNAL_DEPS_DIR}/zlib/contrib/minizip")
-      set(TOBASA_MINIZIP_FOUND TRUE)
-
-   elseif(TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG)
+   elseif(_TOBASA_MINIZIP_SYSTEM_FOUND)
       if(TOBASA_FIND_DEPS)
-         find_package(minizip CONFIG REQUIRED)
+         if(NOT minizip_FOUND AND NOT TARGET MINIZIP::minizip AND
+            NOT TARGET MINIZIP::minizipstatic AND
+            NOT TARGET minizip::minizip AND
+            NOT TARGET minizip::minizipstatic)
+            set(TOBASA_MINIZIP_LIBRARIES     "PkgConfig::MINIZIP")
+            set(TOBASA_MINIZIP_INCLUDE_DIRS  "${MINIZIP_INCLUDE_DIRS}")
+         endif()
       else()
-         find_package(unofficial-minizip CONFIG REQUIRED)
+         if(NOT TARGET unofficial::minizip::minizip)
+            message(FATAL_ERROR "The accepted vcpkg Minizip package did not define its expected target")
+         endif()
       endif()
 
-
-      if(TARGET MINIZIP::minizipstatic)
-         set(TOBASA_MINIZIP_LIBRARIES "MINIZIP::minizipstatic")
-      elseif(TARGET MINIZIP::minizip)
-         set(TOBASA_MINIZIP_LIBRARIES "MINIZIP::minizip")
-      elseif(TARGET minizip::minizipstatic)
-         set(TOBASA_MINIZIP_LIBRARIES "minizip::minizipstatic")
-      elseif(TARGET minizip::minizip)
-         set(TOBASA_MINIZIP_LIBRARIES "minizip::minizip")
-      elseif(TARGET unofficial::minizip::minizip)
-         set(TOBASA_MINIZIP_LIBRARIES "unofficial::minizip::minizip")
-      else()
-         message(FATAL_ERROR "minizip was found, but it does not provide a supported CMake target")
+      if(minizip_FOUND OR TOBASA_BUILD_WITH_VCPKG)
+         if(TARGET MINIZIP::minizipstatic)
+            set(TOBASA_MINIZIP_LIBRARIES "MINIZIP::minizipstatic")
+         elseif(TARGET MINIZIP::minizip)
+            set(TOBASA_MINIZIP_LIBRARIES "MINIZIP::minizip")
+         elseif(TARGET minizip::minizipstatic)
+            set(TOBASA_MINIZIP_LIBRARIES "minizip::minizipstatic")
+         elseif(TARGET minizip::minizip)
+            set(TOBASA_MINIZIP_LIBRARIES "minizip::minizip")
+         elseif(TARGET unofficial::minizip::minizip)
+            set(TOBASA_MINIZIP_LIBRARIES "unofficial::minizip::minizip")
+         elseif(MINIZIP_FOUND AND TARGET PkgConfig::MINIZIP)
+            set(TOBASA_MINIZIP_LIBRARIES "PkgConfig::MINIZIP")
+         else()
+            message(FATAL_ERROR "minizip was found, but it does not provide a supported CMake target")
+         endif()
       endif()
 
       if(DEFINED minizip_INCLUDE_DIRS)
          set(TOBASA_MINIZIP_INCLUDE_DIRS "${minizip_INCLUDE_DIRS}")
+      elseif(DEFINED MINIZIP_INCLUDE_DIRS)
+         set(TOBASA_MINIZIP_INCLUDE_DIRS "${MINIZIP_INCLUDE_DIRS}")
       endif()
-      
+
       set(TOBASA_MINIZIP_FOUND TRUE)
 
+   elseif(TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG)
+      if(NOT COMMAND tobasa_configure_zlib)
+         include("${TOBASA_FRAMEWORK_ROOTDIR}/cmake/tobasa_zlib.cmake")
+      endif()
+      set(TOBASA_FORCE_BUILD_ZLIB_FROM_SOURCE TRUE)
+      tobasa_configure_zlib()
+      unset(TOBASA_FORCE_BUILD_ZLIB_FROM_SOURCE)
+
+      if(NOT TOBASA_ZLIB_BUILT_FROM_SOURCE OR NOT TARGET MINIZIP::minizipstatic)
+         message(FATAL_ERROR "Source fallback for Minizip did not provide MINIZIP::minizipstatic")
+      endif()
+
+      set(TOBASA_MINIZIP_LIBRARIES    "MINIZIP::minizipstatic")
+      set(TOBASA_MINIZIP_INCLUDE_DIRS "${TOBASA_ZLIB_SOURCE_DIR}/contrib/minizip")
+      set(TOBASA_MINIZIP_FOUND        TRUE)
+
    else()
-      message(FATAL_ERROR
-         "Minizip is unavailable: configure zlib before configuring minizip")
+      message(FATAL_ERROR "Minizip is unavailable: configure zlib before configuring minizip")
    endif()
 
    message(STATUS "tobasa Minizip include dirs     : ${TOBASA_MINIZIP_INCLUDE_DIRS}")
    message(STATUS "tobasa Minizip libraries        : ${TOBASA_MINIZIP_LIBRARIES}")
+
+   set(_tobasa_minizip_from_source OFF)
+   if(TOBASA_MINIZIP_FOUND AND NOT _TOBASA_MINIZIP_SYSTEM_FOUND AND NOT TOBASA_USE_PREBUILT_MINIZIP)
+      set(_tobasa_minizip_from_source ON)
+   endif()
+   tbrecord_configure_dependency("MINIZIP" "${TOBASA_MINIZIP_VERSION}" "${MINIZIP_VERSION}" "${_TOBASA_MINIZIP_SYSTEM_FOUND}" "${_tobasa_minizip_from_source}" "${TOBASA_USE_PREBUILT_MINIZIP}" "")
 
 endmacro()

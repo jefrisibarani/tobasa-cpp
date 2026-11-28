@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.24)
 cmake_policy(SET CMP0091 NEW)
+if(POLICY CMP0169)
+   cmake_policy(SET CMP0169 OLD)
+endif()
 if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
    cmake_policy(SET CMP0079 NEW)
 endif()
@@ -7,12 +10,6 @@ include(CMakeDependentOption)
 
 # The project
 project(tobasasql VERSION 1.0 LANGUAGES CXX)
-
-if(NOT DEFINED TOBASA_EXTERNAL_DEPS_DIR)
-   set(TOBASA_EXTERNAL_DEPS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../ext")
-endif()
-
-option(TOBASA_FIND_DEPS    "Use `find_package()` for including Tobasa SQL dependencies." OFF)
 
 option(TOBASA_SQL_USE_PGSQL      "Enable PostgreSQL driver"           ON )
 option(TOBASA_SQL_USE_ADODB      "Enable ADO driver"                  ON )
@@ -29,13 +26,9 @@ option(TOBASA_SQL_USE_PREBUILT_LIBPQ   "Use prebuilt Libpq"  OFF)
 if(NOT TOBASA_SQL_USE_SQLITE)
    set(TOBASA_SQL_USE_SQLITE ON CACHE BOOL "Enable Tobasa SQLite driver" FORCE)
 endif()
-if(TOBASA_SQL_USE_SQLITE)
-   if(TOBASA_SQLITE3_FOUND)
-      message(STATUS "tobasasql SQLite3 lib           : ${TOBASA_SQLITE3_LIBRARIES}")
-   else()
-      include(${TOBASA_FRAMEWORK_ROOTDIR}/cmake/tobasa_sqlite3.cmake)
-      tobasa_configure_sqlite3()
-   endif()
+if(TOBASA_SQL_USE_SQLITE AND NOT TOBASA_SQLITE3_FOUND)
+   include(${TOBASA_FRAMEWORK_ROOTDIR}/cmake/tobasa_sqlite3.cmake)
+   tobasa_configure_sqlite3()
 endif()
 
 
@@ -52,13 +45,8 @@ endif()
 # ODBC library
 # -------------------------------------------------------
 if(TOBASA_SQL_USE_ODBC)
-   find_package(ODBC REQUIRED)
-   if(ODBC_FOUND)
-      message(STATUS "tobasasql ODBC include dir      : ${ODBC_INCLUDE_DIRS}")
-      message(STATUS "tobasasql ODBC libraries        : ${ODBC_LIBRARIES}")
-   else()
-      message(STATUS "tobasasql ODBC library          : Not found")
-   endif()
+   include(cmake/tobasa_odbc.cmake)
+   tobasa_configure_odbc()
 endif()
 
 
@@ -70,6 +58,9 @@ if(TOBASA_SQL_USE_MYSQL)
    tobasa_configure_mariadb_client()
 endif()
 
+if(NOT MSVC)
+   set(TOBASA_SQL_USE_ADODB OFF CACHE BOOL "" FORCE)
+endif()
 
 # -------------------------------------------------------
 # The library
@@ -108,10 +99,16 @@ if(NOT TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
    target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC tobasa)
 endif()
 
+if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
+   set(_TOBASA_SQL_DEPENDENCY_LINK_SCOPE PRIVATE)
+else()
+   set(_TOBASA_SQL_DEPENDENCY_LINK_SCOPE PUBLIC)
+endif()
+
 if(TOBASA_SQL_USE_PGSQL)
    target_include_directories(${TOBASA_MODULE_TARGET} PUBLIC
       "$<BUILD_INTERFACE:${TOBASA_LIBPQ_INCLUDE_DIRS}>")
-   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+   target_link_libraries(${TOBASA_MODULE_TARGET} ${_TOBASA_SQL_DEPENDENCY_LINK_SCOPE}
       "$<BUILD_INTERFACE:${TOBASA_LIBPQ_LIBRARIES}>"
       "$<INSTALL_INTERFACE:TobasaDeps::postgresql>")
    target_compile_definitions(${TOBASA_MODULE_TARGET} PUBLIC TOBASA_SQL_USE_PGSQL)
@@ -122,25 +119,27 @@ if(TOBASA_SQL_USE_ADODB AND MSVC)
 endif()
 
 if(TOBASA_SQL_USE_SQLITE)
-   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+   target_link_libraries(${TOBASA_MODULE_TARGET} ${_TOBASA_SQL_DEPENDENCY_LINK_SCOPE}
       "$<BUILD_INTERFACE:${TOBASA_SQLITE3_LIBRARIES}>")
-   if(TOBASA_USE_SQLITE3_MC)
-      target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+   if(TOBASA_BUILD_SQLITE3_MC)
+      target_link_libraries(${TOBASA_MODULE_TARGET} ${_TOBASA_SQL_DEPENDENCY_LINK_SCOPE}
          "$<INSTALL_INTERFACE:TobasaDeps::sqlite3mc>")
    else()
-      target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+      target_link_libraries(${TOBASA_MODULE_TARGET} ${_TOBASA_SQL_DEPENDENCY_LINK_SCOPE}
          "$<INSTALL_INTERFACE:TobasaDeps::sqlite3>")
    endif()
    target_include_directories(${TOBASA_MODULE_TARGET} PUBLIC
       "$<BUILD_INTERFACE:${TOBASA_SQLITE3_INCLUDE_DIRS}>")
    target_compile_definitions(${TOBASA_MODULE_TARGET} PUBLIC TOBASA_SQL_USE_SQLITE)
-   if(TOBASA_USE_SQLITE3_MC)
+   if(TOBASA_BUILD_SQLITE3_MC)
       target_compile_definitions(${TOBASA_MODULE_TARGET} PUBLIC TOBASA_SQL_USE_SQLITE3_MC)
    endif()
 endif()
 
 if(TOBASA_SQL_USE_ODBC)
-   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+   target_include_directories(${TOBASA_MODULE_TARGET} PUBLIC
+      "$<BUILD_INTERFACE:${TOBASA_ODBC_INCLUDE_DIRS}>")
+   target_link_libraries(${TOBASA_MODULE_TARGET} ${_TOBASA_SQL_DEPENDENCY_LINK_SCOPE}
       "$<BUILD_INTERFACE:ODBC::ODBC>"
       "$<INSTALL_INTERFACE:TobasaDeps::odbc>")
    target_compile_definitions(${TOBASA_MODULE_TARGET} PUBLIC TOBASA_SQL_USE_ODBC)
@@ -150,7 +149,7 @@ if(TOBASA_SQL_USE_ODBC)
 endif()
 
 if(TOBASA_SQL_USE_MYSQL)
-   target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+   target_link_libraries(${TOBASA_MODULE_TARGET} ${_TOBASA_SQL_DEPENDENCY_LINK_SCOPE}
       "$<BUILD_INTERFACE:${TOBASA_MARIADB_LIBRARIES}>"
       "$<INSTALL_INTERFACE:TobasaDeps::mariadb>")
    target_include_directories(${TOBASA_MODULE_TARGET} PUBLIC

@@ -4,8 +4,7 @@
 #
 # Usage:
 #   tobasa_stage_shared_runtime(myapp tobasa tobasaweb)
-set(TOBASA_RUNTIME_COPY_SCRIPT
-   "${CMAKE_CURRENT_LIST_DIR}/tobasa_copy_runtime_dependencies.cmake")
+set(TOBASA_RUNTIME_COPY_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/tobasa_copy_runtime_dependencies.cmake")
 
 function(tobasa_stage_shared_runtime target)
    if(WIN32 AND TOBASA_BUILD_SHARED_LIB)
@@ -55,26 +54,23 @@ function(tobasa_stage_shared_runtime target)
 
       foreach(runtime_dependency_target IN ITEMS
          libmariadb
+         sqlite3
          sqlite3mc
          tobasa_libpq_debug
          tobasa_libpq_release)
          if(TARGET ${runtime_dependency_target})
-            list(APPEND runtime_search_dirs
-               "$<TARGET_FILE_DIR:${runtime_dependency_target}>")
+            list(APPEND runtime_search_dirs "$<TARGET_FILE_DIR:${runtime_dependency_target}>")
          endif()
       endforeach()
 
       foreach(dependency_root_var IN ITEMS
-         TOBASA_OPENSSL_DIR
-         TOBASA_LIBPQ_DIR
-         TOBASA_ZLIB_DIR
-         TOBASA_MINIZIP_DIR
-         TOBASA_PROTOBUF_DIR
-         TOBASA_HTTP2_DIR
-         TOBASA_LIBPNG_DIR
-         TOBASA_LIBXML2_DIR
-         TOBASA_OPENJPEG_DIR
-         TOBASA_LIBTIFF_DIR)
+            TOBASA_OPENSSL_DIR
+            TOBASA_LIBPQ_DIR
+            TOBASA_ZLIB_DIR
+            TOBASA_MINIZIP_DIR
+            TOBASA_PROTOBUF_DIR
+            TOBASA_HTTP2_DIR
+         )
          if(DEFINED ${dependency_root_var} AND NOT "${${dependency_root_var}}" STREQUAL "")
             list(APPEND runtime_search_dirs
                "${${dependency_root_var}}/bin"

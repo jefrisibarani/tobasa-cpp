@@ -4,7 +4,11 @@
    #include <sqlite3.h>
 #endif
 #if defined(TOBASA_SQL_USE_MYSQL)
-   #include <mysql/mysql.h>
+   #if __has_include(<mysql/mysql.h>)
+      #include <mysql/mysql.h>
+   #else
+      #include <mysql.h>
+   #endif
 #endif
 #if defined(TOBASA_SQL_USE_PGSQL)
    #include <libpq-fe.h>

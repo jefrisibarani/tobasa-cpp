@@ -1,0 +1,8 @@
+--- CMakeLists.txt	2026-09-09 21:33:24.000000000 +0700
++++ CMakeLists_je.txt	2026-11-24 01:07:15.844924600 +0700
+@@ -2533,4 +2533,4 @@
+ 
+ # Tests are in a separate file so that it's possible to delete the whole
+ # "tests" directory and still have a working build, just without the tests.
+-include(tests/tests.cmake OPTIONAL)
++#include(tests/tests.cmake OPTIONAL)

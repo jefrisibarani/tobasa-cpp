@@ -2,7 +2,11 @@
 
 #include <cstring>
 #include <tobasa/variant.h>
-#include <mysql/mysql.h>
+#if __has_include(<mysql/mysql.h>)
+   #include <mysql/mysql.h>
+#else
+   #include <mysql.h>
+#endif
 
 namespace tbs {
 

@@ -12,68 +12,72 @@ Tobasa uses CMake. Configure the build from the repository root, then build the 
 | Environment | Compiler | CMake | Windows SDK |
 | --- | --- | --- | --- |
 | Ubuntu Server 20.04.5 | GCC 9.4.0 | 3.25.2 | N/A |
-| Windows 10 (10.0.19045) | Visual Studio 2022 (v14.34), MSVC 19.34.31937.0 | 3.22.2 | 10.0.22000.0 |
-| Windows 11 (10.0.22000) | Visual Studio 2017 (v14.16), MSVC 14.16.27023 | 3.22.2 | 10.0.19041.0 |
+| Ubuntu Server 26.04.1 | GCC 15.2.0 | 4.2.3 | N/A |
+| Windows 10 (10.0.19045) | Visual Studio 2022 (v14.34), MSVC 19.34.31937.0 | 4.5.1 | 10.0.22000.0 |
+| Windows 11 (10.0.22000) | Visual Studio 2017 (v14.16), MSVC 14.16.27023 | 4.5.1 | 10.0.19041.0 |
 
 ## Dependency Setup
 
-Each dependency selects its provider independently: an enabled library-specific
-prebuilt option takes precedence, followed by VCPKG, package discovery when
-`TOBASA_FIND_DEPS=ON`, then bundled source or a CMake download. Package
-discovery uses the method required by each library, such as `find_package()`
-or pkg-config. Exceptions: GNU builds discover PostgreSQL even when
-`TOBASA_FIND_DEPS=OFF`, and enabled ODBC always uses `find_package(ODBC)`.
+CMake selects third-party libraries independently for each dependency. The
+available providers are:
+
+| Provider | Option | Platforms |
+| --- | --- | --- |
+| Source/bundled dependency | Default | Windows and Linux |
+| Prebuilt library | Dependency-specific `TOBASA_*PREBUILT*` option | As implemented for that dependency |
+| VCPKG | `TOBASA_BUILD_WITH_VCPKG=ON` | MSVC on Windows only |
+| CMake package discovery | `TOBASA_FIND_DEPS=ON` | Linux; rejected on Windows |
+
+By default, CMake downloads and builds dependencies that are not supplied by a
+package or prebuilt library. Some source builds require additional host tools:
+
+- `patch` is required for CMake configure on Windows and Linux.
+- OpenSSL source builds require Perl. Windows builds also require NASM and
+  `nmake`.
+- libpq source builds require Python, Meson, Ninja, Flex, and Bison.
+
+On Windows, `CMakeDefaults.txt` can set the executable paths. If they are
+left unset, CMake searches `PATH`.
+
+
+The dependency inventory and source
+selection rules are in
+[Third-Party Libraries](dev_notes/third_party_libraries.md).
 
 ### Windows
 
-VCPKG is MSVC-only. To enable it, configure `VCPKG_TOOLCHAIN_FILE_DEF`,
-`VCPKG_OVERLAY_PORTS_DEF`, and
-`VCPKG_TARGET_TRIPLET_DEF` in `CMakeDefaults.txt` for the local VCPKG
-installation and selected Visual Studio version. The checked-in defaults
-point to `d:/vcpkg` and generate a triplet such as
-`x64-windows-static-vs2022` from the selected library mode and `MSVS_VER`.
-In non-VCPKG builds, prebuilt-library options default to `OFF`; paths in
-`CMakeDefaults.txt` alone do not enable them. Match the compiler, VCPKG triplet,
-and prebuilt libraries by architecture, toolset, and runtime linkage.
+VCPKG is supported only with MSVC. Enable it with
+`-DTOBASA_BUILD_WITH_VCPKG=ON`. Configure the VCPKG toolchain and triplet in
+`CMakeDefaults.txt` to match the local VCPKG installation and Visual Studio
+version.
+
+Prebuilt-library options default to `OFF`. Setting a path in
+`CMakeDefaults.txt` alone does not enable a library. Enable the dependency's
+option explicitly, and match the architecture, toolset, and runtime linkage.
 
 ### Linux
 
-VCPKG is unsupported. With `TOBASA_FIND_DEPS=ON`, install the development
-packages required by enabled features; MariaDB Connector/C and nghttp2 use
-pkg-config. Otherwise, dependencies generally use bundled or fetched source.
+Use `-DTOBASA_FIND_DEPS=ON` to enable CMake package discovery. Keep
+`TOBASA_BUILD_WITH_VCPKG=OFF`; VCPKG is rejected outside MSVC. Dependencies
+that do not support package discovery use the Tobasa source/bundled path.
+
 
 ## Configure and Build
 
-### Windows with Visual Studio 2022
-
-The following is a static, non-VCPKG configuration. The default for
-`TOBASA_BUILD_SHARED_LIB` is `ON`, so pass `OFF` explicitly for a static build.
+### Windows with Visual Studio 2017
 
 ```powershell
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64 `
-   -DTOBASA_BUILD_SHARED_LIB=OFF `
-   -DTOBASA_BUILD_MONOLITHIC_SHARED_LIB=OFF
-cmake --build build --config Debug --parallel
-cmake --build build --config Release --parallel
+cmake -S . -B build -G "Visual Studio 15 2017" -A x64
+cmake --build build --config Debug
+cmake --build build --config Release
 ```
-
-The checked-in `build_all.cmd` uses the Visual Studio 2017 generator, while
-`CMakeDefaults.txt` defaults to VS 2022 dependency packages. If using that
-helper, update its generator and the dependency version settings so they
-match. The helper configures one `build` directory and builds both Debug and
-Release.
 
 ### Linux with GCC
 
 ```bash
-cmake -S . -B build -G "Unix Makefiles" \
-   -DTOBASA_BUILD_WITH_VCPKG=OFF \
-   -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
+cmake -S . -B build -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 ```
-
-For a Debug build, configure a separate directory with `-DCMAKE_BUILD_TYPE=Debug`. The `build_all.sh` helper does this in `build_d` and `build_r`.
-
 
 ## Main Build Options
 
@@ -85,14 +89,18 @@ Options and defaults are defined in the top-level `CMakeLists.txt`. Pass overrid
 | `TOBASA_BUILD_MONOLITHIC_SHARED_LIB` | `OFF` | Combine Tobasa modules into one shared library. Requires `TOBASA_BUILD_SHARED_LIB=ON`; CMake forces this option off when shared builds are disabled. |
 | `TOBASA_BUILD_WITH_VCPKG` | `OFF` | Use VCPKG. Supported only with MSVC; keep `OFF` on Linux. |
 | `TOBASA_FIND_DEPS` | `OFF` | Discover dependencies through the package mechanisms used by each module. |
-| `TOBASA_USE_PREBUILT_OPENSSL` | `OFF` | Use the configured prebuilt OpenSSL installation instead of source-building it. |
 | `TOBASA_BUILD_LIS_ENGINE` | `ON` | Include the LIS engine. |
+| `TOBASA_BUILD_SAMPLES` | `ON` | Add the sample applications and plugins to the build. |
 | `TOBASA_BUILD_TESTS` | `ON` | Build test modules. GoogleTest is fetched during configuration. |
 | `TOBASA_BUILD_TESTS_SQLDB_INTEGRATION` | `ON` | Include SQL database integration tests when tests and the relevant driver are enabled. |
 | `TOBASA_BUILD_TESTS_WSCHAT_USE_PROBUF` | `ON` | Include protobuf-based websocket tests; this option is disabled when tests are disabled. |
 | `TOBASA_HTTP_USE_HTTP2` | `ON` | Enable HTTP/2 support; nghttp2 is required. |
 | `TOBASA_BUILD_IN_MEMORY_RESOURCES` | `ON` | Compile selected application resources into the executable. |
 | `TOBASA_BUILD_IN_MEMORY_TZDB` | `ON` | Use the bundled timezone library and, when enabled, compile timezone data into the build. With this `OFF`, package lookup can use the `date` package when `TOBASA_FIND_DEPS` or VCPKG is enabled. |
+| `TOBASA_USE_SQLITE3_MC` | `OFF` | Use SQLite3 Multiple Ciphers instead of official SQLite3. |
+| `TOBASA_CREATE_PACKAGE_OUTPUT_DIR` | `OFF` | Create runtime package directories for targets that enable this behavior. |
+| `TOBASA_INSTALL_RUNTIME_DEPENDENCIES` | `ON` | Copy runtime dependencies for Windows shared-library builds during installation. |
+| `TOBASA_INSTALL_DEPENDENCIES` | `ON` | Install dependency libraries and headers built from source or prepared by Tobasa. |
 
 The SQL driver options `TOBASA_SQL_USE_PGSQL`, `TOBASA_SQL_USE_ADODB`, `TOBASA_SQL_USE_ODBC`, `TOBASA_SQL_USE_SQLITE`, and `TOBASA_SQL_USE_MYSQL` default to `ON`. The current SQL CMake configuration forces SQLite support on, so `TOBASA_SQL_USE_SQLITE=OFF` does not disable it.
 
@@ -142,7 +150,7 @@ the VCPKG triplet uses the mode prefix `static`, `tbs-shared`, or
 `tbs-shared-monolithic`, followed by the Visual Studio version.
 
 
-## Install the SDK
+## Install the SDK and dependencies
 
 The `TobasaSDK` install component contains Tobasa libraries, public headers,
 generated configuration headers, and CMake package files. Build the libraries
@@ -152,11 +160,13 @@ before installing:
 cmake -S . -B build-sdk -DCMAKE_INSTALL_PREFIX=<install-prefix>
 cmake --build build-sdk --config Release --parallel
 cmake --install build-sdk --config Release --component TobasaSDK
+cmake --install build-sdk --config Release --component TobasaDependencies
 ```
 
-The SDK does not bundle third-party dependencies. Install the dependencies
-enabled in the Tobasa build separately and make them discoverable to CMake
-(and pkg-config where used). 
+The `TobasaSDK` and `TobasaDependencies` components can be installed separately.
+`TobasaDependencies` installs third-party libraries that Tobasa built or
+prepared locally. External dependencies from VCPKG or package discovery must
+still be installed and made discoverable separately.
 
 ```cmake
 find_package(Tobasa CONFIG REQUIRED)

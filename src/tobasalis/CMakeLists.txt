@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.24)
 cmake_policy(SET CMP0091 NEW)
+if(POLICY CMP0169)
+   cmake_policy(SET CMP0169 OLD)
+endif()
 if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
    cmake_policy(SET CMP0079 NEW)
 endif()
@@ -7,15 +10,10 @@ endif()
 # The project
 project(tobasalis VERSION 1.0 LANGUAGES CXX)
 
-if(NOT DEFINED TOBASA_EXTERNAL_DEPS_DIR)
-   set(TOBASA_EXTERNAL_DEPS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../ext")
-endif()
-
-option(TOBASA_FIND_DEPS "Use `find_package()` for including Tobasa LIS dependencies." OFF)
-
 # Use bundled asio package
 set(ASIO_INCLUDE_DIR ${TOBASA_EXTERNAL_DEPS_DIR}/asio/include)
 message(STATUS "tobasalis Asio include folder   : ${ASIO_INCLUDE_DIR}")
+
 
 # The library
 if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)

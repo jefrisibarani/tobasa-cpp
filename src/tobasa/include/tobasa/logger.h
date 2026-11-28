@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <string>
 #include "tobasa/exp_imp.h"
 #include "tobasa/format.h"

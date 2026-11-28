@@ -6,57 +6,115 @@ function(_tobasa_add_header_dependency target variable header)
    if(NOT TARGET "${target}")
       find_path(${variable} NAMES "${header}" REQUIRED)
       add_library("${target}" INTERFACE IMPORTED)
-      set_property(TARGET "${target}" PROPERTY
-         INTERFACE_INCLUDE_DIRECTORIES "${${variable}}")
+      set_property(TARGET "${target}" PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${${variable}}")
    endif()
 endfunction()
 
 function(_tobasa_add_link_dependency target)
    if(NOT TARGET "${target}")
       add_library("${target}" INTERFACE IMPORTED)
-      set_property(TARGET "${target}" PROPERTY
-         INTERFACE_LINK_LIBRARIES "${ARGN}")
+      set_property(TARGET "${target}" PROPERTY INTERFACE_LINK_LIBRARIES "${ARGN}")
    endif()
 endfunction()
 
-_tobasa_add_header_dependency(
-   TobasaDeps::nlohmann TOBASA_NLOHMANN_INCLUDE_DIR nlohmann/json.hpp)
-_tobasa_add_header_dependency(
-   TobasaDeps::utf8cpp TOBASA_UTF8CPP_INCLUDE_DIR utf8cpp/utf8.h)
-_tobasa_add_header_dependency(
-   TobasaDeps::asio TOBASA_ASIO_INCLUDE_DIR asio.hpp)
-_tobasa_add_header_dependency(
-   TobasaDeps::jwt_cpp TOBASA_JWT_CPP_INCLUDE_DIR
-   jwt-cpp/traits/nlohmann-json/defaults.h)
+_tobasa_add_header_dependency(TobasaDeps::nlohmann TOBASA_NLOHMANN_INCLUDE_DIR nlohmann/json.hpp)
+_tobasa_add_header_dependency(TobasaDeps::utf8cpp  TOBASA_UTF8CPP_INCLUDE_DIR  utf8cpp/utf8.h)
+_tobasa_add_header_dependency(TobasaDeps::asio     TOBASA_ASIO_INCLUDE_DIR     asio.hpp)
+_tobasa_add_header_dependency(TobasaDeps::jwt_cpp  TOBASA_JWT_CPP_INCLUDE_DIR  jwt-cpp/traits/nlohmann-json/defaults.h)
 
 if(@TOBASA_PACKAGE_NEEDS_DATE_HEADERS@)
-   _tobasa_add_header_dependency(
-      TobasaDeps::date_headers TOBASA_DATE_INCLUDE_DIR date/date.h)
+   _tobasa_add_header_dependency(TobasaDeps::date_headers TOBASA_DATE_INCLUDE_DIR date/date.h)
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_FMT@)
-   find_dependency(fmt CONFIG REQUIRED)
-   _tobasa_add_link_dependency(TobasaDeps::fmt fmt::fmt)
+   if(@TOBASA_PACKAGE_USE_BUNDLED_FMT@)
+      find_path(_TOBASA_FMT_INCLUDE_DIR
+         NAMES fmt/format.h
+         PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@"
+         NO_DEFAULT_PATH
+         REQUIRED)
+      if(@TOBASA_PACKAGE_FMT_HEADER_ONLY@)
+         _tobasa_add_link_dependency(TobasaDeps::fmt)
+         set_property(TARGET TobasaDeps::fmt PROPERTY INTERFACE_COMPILE_DEFINITIONS FMT_HEADER_ONLY)
+      else()
+         find_library(_TOBASA_FMT_LIBRARY
+            NAMES fmt
+            PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+            NO_DEFAULT_PATH
+            REQUIRED)
+         _tobasa_add_link_dependency(TobasaDeps::fmt "${_TOBASA_FMT_LIBRARY}")
+      endif()
+      set_property(TARGET TobasaDeps::fmt PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_TOBASA_FMT_INCLUDE_DIR}")
+      set_property(TARGET TobasaDeps::fmt APPEND PROPERTY INTERFACE_COMPILE_OPTIONS
+         "$<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:MSVC>>:/utf-8>")
+   else()
+      find_dependency(fmt @TOBASA_FMT_VERSION_MIN@ CONFIG REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::fmt fmt::fmt)
+   endif()
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_DATE@)
-   find_dependency(date CONFIG REQUIRED)
+   find_dependency(date @TOBASA_DATE_VERSION_MIN@ CONFIG REQUIRED)
    _tobasa_add_link_dependency(TobasaDeps::date date::date date::date-tz)
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_OPENSSL@)
-   find_dependency(OpenSSL REQUIRED)
-   _tobasa_add_link_dependency(
-      TobasaDeps::openssl OpenSSL::SSL OpenSSL::Crypto)
+   if(@TOBASA_PACKAGE_USE_BUNDLED_OPENSSL@)
+      find_library(_TOBASA_OPENSSL_SSL_LIBRARY
+         NAMES ssl libssl
+         PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+         NO_DEFAULT_PATH
+         REQUIRED)
+      find_library(_TOBASA_OPENSSL_CRYPTO_LIBRARY
+         NAMES crypto libcrypto
+         PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+         NO_DEFAULT_PATH
+         REQUIRED)
+      find_dependency(Threads REQUIRED)
+      set(_TOBASA_OPENSSL_LIBRARIES "${_TOBASA_OPENSSL_SSL_LIBRARY}" "${_TOBASA_OPENSSL_CRYPTO_LIBRARY}")
+      if(CMAKE_CXX_LINK_GROUP_USING_RESCAN_SUPPORTED)
+         set(_TOBASA_OPENSSL_LINK_LIBRARIES
+            "$<LINK_GROUP:RESCAN,${_TOBASA_OPENSSL_LIBRARIES}>")
+      else()
+         set(_TOBASA_OPENSSL_LINK_LIBRARIES ${_TOBASA_OPENSSL_LIBRARIES})
+      endif()
+      _tobasa_add_link_dependency(
+         TobasaDeps::openssl
+         ${_TOBASA_OPENSSL_LINK_LIBRARIES}
+         Threads::Threads
+         ${CMAKE_DL_LIBS})
+      set_property(TARGET TobasaDeps::openssl PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@")
+   else()
+      find_dependency(OpenSSL @TOBASA_OPENSSL_VERSION_MIN@ REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::openssl OpenSSL::SSL OpenSSL::Crypto)
+   endif()
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_ZLIB@)
-   find_dependency(ZLIB REQUIRED)
-   _tobasa_add_link_dependency(TobasaDeps::zlib ZLIB::ZLIB)
+   if(@TOBASA_PACKAGE_USE_BUNDLED_ZLIB@)
+      find_library(_TOBASA_ZLIB_LIBRARY
+         NAMES zlibstatic zs z
+         PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+         NO_DEFAULT_PATH
+         REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::zlib "${_TOBASA_ZLIB_LIBRARY}")
+      set_property(TARGET TobasaDeps::zlib PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@")
+   else()
+      find_dependency(ZLIB @TOBASA_ZLIB_VERSION_MIN@ REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::zlib ZLIB::ZLIB)
+   endif()
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_NGHTTP2@)
-   if(@TOBASA_PACKAGE_USE_NGHTTP2_MODULE@)
+   if(@TOBASA_PACKAGE_USE_BUNDLED_NGHTTP2@)
+      find_library(_TOBASA_NGHTTP2_LIBRARY
+         NAMES nghttp2 libnghttp2
+         PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+         NO_DEFAULT_PATH
+         REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::nghttp2 "${_TOBASA_NGHTTP2_LIBRARY}")
+      set_property(TARGET TobasaDeps::nghttp2 PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@")
+   elseif(@TOBASA_PACKAGE_USE_NGHTTP2_MODULE@)
       include("${CMAKE_CURRENT_LIST_DIR}/modules/FindNGHTTP2.cmake")
       if(NOT NGHTTP2_FOUND)
          set(Tobasa_FOUND FALSE)
@@ -66,59 +124,299 @@ if(@TOBASA_PACKAGE_NEEDS_NGHTTP2@)
       _tobasa_add_link_dependency(TobasaDeps::nghttp2 NGHTTP2::NGHTTP2)
    else()
       find_dependency(PkgConfig)
-      pkg_check_modules(TOBASA_NGHTTP2 REQUIRED IMPORTED_TARGET libnghttp2)
-      _tobasa_add_link_dependency(
-         TobasaDeps::nghttp2 PkgConfig::TOBASA_NGHTTP2)
+      pkg_check_modules(TOBASA_NGHTTP2 REQUIRED IMPORTED_TARGET "libnghttp2>=@TOBASA_NGHTTP2_VERSION_MIN@")
+      _tobasa_add_link_dependency(TobasaDeps::nghttp2 PkgConfig::TOBASA_NGHTTP2)
    endif()
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_POSTGRESQL@)
-   find_dependency(PostgreSQL REQUIRED)
-   _tobasa_add_link_dependency(
-      TobasaDeps::postgresql PostgreSQL::PostgreSQL)
+   if(@TOBASA_PACKAGE_USE_BUNDLED_POSTGRESQL@)
+      if(@TOBASA_PACKAGE_LIBPQ_SHARED@)
+         if(WIN32)
+            find_library(_TOBASA_LIBPQ_IMPLIB
+               NAMES libpq
+               PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+               NO_DEFAULT_PATH
+               REQUIRED)
+            find_file(_TOBASA_LIBPQ_DLL
+               NAMES libpq.dll
+               PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_BINDIR@"
+               NO_DEFAULT_PATH
+               REQUIRED)
+            if(NOT TARGET TobasaDeps::postgresql)
+               add_library(TobasaDeps::postgresql SHARED IMPORTED)
+               set_target_properties(TobasaDeps::postgresql PROPERTIES
+                  IMPORTED_IMPLIB "${_TOBASA_LIBPQ_IMPLIB}"
+                  IMPORTED_LOCATION "${_TOBASA_LIBPQ_DLL}")
+            endif()
+         else()
+            if(APPLE)
+               set(_TOBASA_LIBPQ_SHARED_NAME "libpq.5.17.dylib")
+            else()
+               set(_TOBASA_LIBPQ_SHARED_NAME "libpq.so.5.17")
+            endif()
+            find_file(_TOBASA_LIBPQ_LIBRARY
+               NAMES "${_TOBASA_LIBPQ_SHARED_NAME}"
+               PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+               NO_DEFAULT_PATH
+               REQUIRED)
+            _tobasa_add_link_dependency(TobasaDeps::postgresql "${_TOBASA_LIBPQ_LIBRARY}")
+         endif()
+      else()
+         if(WIN32)
+            set(_TOBASA_LIBPQ_STATIC_NAMES libpq libpgcommon libpgport libpgcommon_shlib)
+         else()
+            set(_TOBASA_LIBPQ_STATIC_NAMES pq pgcommon pgport pgcommon_shlib)
+         endif()
+         set(_TOBASA_LIBPQ_STATIC_LIBRARIES)
+         foreach(_library_name IN LISTS _TOBASA_LIBPQ_STATIC_NAMES)
+            string(MAKE_C_IDENTIFIER "${_library_name}" _library_id)
+            set(_library_var "_TOBASA_LIBPQ_${_library_id}_LIBRARY")
+            find_library(${_library_var}
+               NAMES "${_library_name}"
+               PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+               NO_DEFAULT_PATH
+               REQUIRED)
+            list(APPEND _TOBASA_LIBPQ_STATIC_LIBRARIES "${${_library_var}}")
+         endforeach()
+         if(WIN32)
+            list(PREPEND _TOBASA_LIBPQ_STATIC_LIBRARIES wldap32.lib)
+         else()
+            find_dependency(Threads REQUIRED)
+            set(_TOBASA_LIBPQ_SYSTEM_LIBRARIES Threads::Threads)
+            if(CMAKE_DL_LIBS)
+               list(APPEND _TOBASA_LIBPQ_SYSTEM_LIBRARIES ${CMAKE_DL_LIBS})
+            endif()
+         endif()
+         if(@TOBASA_PACKAGE_LIBPQ_WITH_SSL@)
+            if(@TOBASA_PACKAGE_USE_BUNDLED_OPENSSL@ AND NOT WIN32)
+               list(APPEND _TOBASA_LIBPQ_STATIC_LIBRARIES "${_TOBASA_OPENSSL_SSL_LIBRARY}" "${_TOBASA_OPENSSL_CRYPTO_LIBRARY}")
+               set(_TOBASA_LIBPQ_LINK_LIBRARIES "$<LINK_GROUP:RESCAN,${_TOBASA_LIBPQ_STATIC_LIBRARIES}>")
+            else()
+               set(_TOBASA_LIBPQ_LINK_LIBRARIES ${_TOBASA_LIBPQ_STATIC_LIBRARIES} TobasaDeps::openssl)
+            endif()
+         else()
+            set(_TOBASA_LIBPQ_LINK_LIBRARIES ${_TOBASA_LIBPQ_STATIC_LIBRARIES})
+         endif()
+         list(APPEND _TOBASA_LIBPQ_LINK_LIBRARIES ${_TOBASA_LIBPQ_SYSTEM_LIBRARIES})
+         _tobasa_add_link_dependency(TobasaDeps::postgresql ${_TOBASA_LIBPQ_LINK_LIBRARIES})
+      endif()
+      set_property(TARGET TobasaDeps::postgresql PROPERTY
+         INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@")
+   else()
+      find_dependency(PostgreSQL @TOBASA_LIBPQ_VERSION_MIN@ REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::postgresql PostgreSQL::PostgreSQL)
+   endif()
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_ODBC@)
-   find_dependency(ODBC REQUIRED)
-   _tobasa_add_link_dependency(TobasaDeps::odbc ODBC::ODBC)
+   if(@TOBASA_PACKAGE_USE_BUNDLED_ODBC@)
+      find_library(_TOBASA_ODBC_LIBRARY
+         NAMES odbc
+         PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+         NO_DEFAULT_PATH
+         REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::odbc "${_TOBASA_ODBC_LIBRARY}")
+      set_property(TARGET TobasaDeps::odbc PROPERTY
+         INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@")
+   else()
+      find_dependency(ODBC REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::odbc ODBC::ODBC)
+   endif()
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_SQLITE3@)
-   find_dependency(SQLite3 REQUIRED)
-   _tobasa_add_link_dependency(TobasaDeps::sqlite3 SQLite::SQLite3)
+   if(@TOBASA_PACKAGE_USE_BUNDLED_SQLITE3@)
+      find_library(_TOBASA_SQLITE3_LIBRARY
+         NAMES sqlite3
+         PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+         NO_DEFAULT_PATH
+         REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::sqlite3 "${_TOBASA_SQLITE3_LIBRARY}")
+      set_property(TARGET TobasaDeps::sqlite3 PROPERTY
+         INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@")
+   else()
+      find_dependency(SQLite3 @TOBASA_SQLITE3_VERSION_MIN@ REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::sqlite3 SQLite::SQLite3)
+   endif()
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_VCPKG_SQLITE@)
-   find_dependency(unofficial-sqlite3 CONFIG REQUIRED)
-   _tobasa_add_link_dependency(
-      TobasaDeps::sqlite3 unofficial::sqlite3::sqlite3)
+   find_dependency(unofficial-sqlite3 @TOBASA_SQLITE3_VERSION_MIN@ CONFIG REQUIRED)
+   _tobasa_add_link_dependency(TobasaDeps::sqlite3 unofficial::sqlite3::sqlite3)
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_SQLITE3MC@)
-   find_dependency(sqlite3mc CONFIG REQUIRED)
-   _tobasa_add_link_dependency(
-      TobasaDeps::sqlite3mc
-      "sqlite3mc::@TOBASA_PACKAGE_SQLITE3MC_TARGET@")
+   if(@TOBASA_PACKAGE_USE_BUNDLED_SQLITE3MC@)
+      find_library(_TOBASA_SQLITE3MC_LIBRARY
+         NAMES @TOBASA_PACKAGE_SQLITE3MC_TARGET@
+         PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+         NO_DEFAULT_PATH
+         REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::sqlite3mc "${_TOBASA_SQLITE3MC_LIBRARY}")
+      set_property(TARGET TobasaDeps::sqlite3mc PROPERTY
+         INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@")
+   else()
+      find_dependency(sqlite3mc CONFIG REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::sqlite3mc "sqlite3mc::@TOBASA_PACKAGE_SQLITE3MC_TARGET@")
+   endif()
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_VCPKG_MARIADB@)
-   find_dependency(unofficial-libmariadb CONFIG REQUIRED)
+   find_dependency(unofficial-libmariadb @TOBASA_MARIADB_VERSION_MIN@ CONFIG REQUIRED)
    if(@TOBASA_PACKAGE_MARIADB_DLL@)
-      _tobasa_add_link_dependency(
-         TobasaDeps::mariadb unofficial::libmariadb)
+      _tobasa_add_link_dependency(TobasaDeps::mariadb unofficial::libmariadb)
    else()
-      _tobasa_add_link_dependency(
-         TobasaDeps::mariadb unofficial::mariadbclient)
+      _tobasa_add_link_dependency(TobasaDeps::mariadb unofficial::mariadbclient)
    endif()
 elseif(@TOBASA_PACKAGE_NEEDS_MARIADB@)
-   find_dependency(PkgConfig)
-   pkg_check_modules(TOBASA_MARIADB REQUIRED IMPORTED_TARGET libmariadb)
-   _tobasa_add_link_dependency(TobasaDeps::mariadb PkgConfig::TOBASA_MARIADB)
+   if(@TOBASA_PACKAGE_USE_BUNDLED_MARIADB@)
+      if(@TOBASA_PACKAGE_MARIADB_DLL@)
+         find_library(_TOBASA_MARIADB_LIBRARY
+            NAMES mariadb
+            PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+            NO_DEFAULT_PATH
+            REQUIRED)
+         _tobasa_add_link_dependency(TobasaDeps::mariadb "${_TOBASA_MARIADB_LIBRARY}")
+      else()
+         find_library(_TOBASA_MARIADB_LIBRARY
+            NAMES mariadbclient
+            PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+            NO_DEFAULT_PATH
+            REQUIRED)
+         find_library(_TOBASA_MARIADB_ZLIB_LIBRARY
+            NAMES z zlib
+            PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+            NO_DEFAULT_PATH
+            REQUIRED)
+         find_dependency(Threads REQUIRED)
+         if(@TOBASA_PACKAGE_USE_BUNDLED_OPENSSL@ AND
+            CMAKE_SYSTEM_NAME STREQUAL "Linux")
+            set(_TOBASA_MARIADB_LINK_GROUP
+               "${_TOBASA_MARIADB_LIBRARY}"
+               "${_TOBASA_MARIADB_ZLIB_LIBRARY}"
+               "${_TOBASA_OPENSSL_SSL_LIBRARY}"
+               "${_TOBASA_OPENSSL_CRYPTO_LIBRARY}")
+            _tobasa_add_link_dependency(
+               TobasaDeps::mariadb
+               "$<LINK_GROUP:RESCAN,${_TOBASA_MARIADB_LINK_GROUP}>"
+               Threads::Threads
+               ${CMAKE_DL_LIBS})
+         else()
+            _tobasa_add_link_dependency(
+               TobasaDeps::mariadb
+               "${_TOBASA_MARIADB_LIBRARY}"
+               TobasaDeps::zlib
+               TobasaDeps::openssl
+               Threads::Threads
+               ${CMAKE_DL_LIBS})
+         endif()
+      endif()
+      set_property(TARGET TobasaDeps::mariadb PROPERTY
+         INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@")
+   else()
+      find_dependency(PkgConfig)
+      pkg_check_modules(TOBASA_MARIADB REQUIRED IMPORTED_TARGET "libmariadb>=@TOBASA_MARIADB_VERSION_MIN@")
+      _tobasa_add_link_dependency(TobasaDeps::mariadb PkgConfig::TOBASA_MARIADB)
+   endif()
+endif()
+
+if(@TOBASA_PACKAGE_NEEDS_DICOM@)
+   if(@TOBASA_PACKAGE_DICOM_SOURCE_DEPS_INSTALLED@)
+      function(_tobasa_find_installed_library output_variable)
+         string(MAKE_C_IDENTIFIER "${output_variable}" _library_id)
+         set(_library_var "_TOBASA_${_library_id}_LIBRARY")
+         unset(${_library_var} CACHE)
+         find_library(${_library_var}
+            NAMES ${ARGN}
+            PATHS "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@"
+            NO_DEFAULT_PATH)
+         if("${${_library_var}}" STREQUAL "${_library_var}-NOTFOUND")
+            message(FATAL_ERROR "Tobasa's installed DICOM dependency library was not found: ${ARGN}")
+         endif()
+         set(${output_variable} "${${_library_var}}" PARENT_SCOPE)
+      endfunction()
+
+      set(_tobasa_dicom_libraries)
+      foreach(_library_names IN ITEMS
+         "ofstd"
+         "oflog"
+         "oficonv"
+         "dcmdata"
+         "dcmimage"
+         "dcmjpeg"
+         "dcmjpls"
+         "dcmnet"
+         "dcmimgle"
+         "dcmtls"
+         "tiff"
+         "png_static;png16;libpng16;libpng16_static"
+         "openjp2"
+         "xml2;libxml2"
+         "jpeg-static;jpeg")
+         _tobasa_find_installed_library(_library_path ${_library_names})
+         list(APPEND _tobasa_dicom_libraries "${_library_path}")
+      endforeach()
+      if(@TOBASA_PACKAGE_USE_BUNDLED_ZLIB@)
+         _tobasa_find_installed_library(_tobasa_dicom_zlib zlibstatic zs zlib z)
+         list(APPEND _tobasa_dicom_libraries "${_tobasa_dicom_zlib}")
+      else()
+         list(APPEND _tobasa_dicom_libraries TobasaDeps::zlib)
+      endif()
+      list(APPEND _tobasa_dicom_libraries TobasaDeps::openssl)
+      _tobasa_add_link_dependency(TobasaDeps::dcmtk ${_tobasa_dicom_libraries})
+      set_property(TARGET TobasaDeps::dcmtk PROPERTY
+         INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@")
+
+      if(@TOBASA_PACKAGE_USE_BUNDLED_MINIZIP@)
+         _tobasa_find_installed_library(_tobasa_minizip_library minizipstatic libminizipstatic minizip)
+         _tobasa_find_installed_library(_tobasa_minizip_zlib zlibstatic zs zlib z)
+         _tobasa_add_link_dependency(TobasaDeps::minizip "${_tobasa_minizip_library}" "${_tobasa_minizip_zlib}")
+         set_property(TARGET TobasaDeps::minizip PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@")
+      else()
+         find_package(minizip @TOBASA_MINIZIP_VERSION_MIN@ CONFIG QUIET)
+         if(TARGET MINIZIP::minizipstatic)
+            _tobasa_add_link_dependency(TobasaDeps::minizip MINIZIP::minizipstatic)
+         elseif(TARGET MINIZIP::minizip)
+            _tobasa_add_link_dependency(TobasaDeps::minizip MINIZIP::minizip)
+         elseif(TARGET minizip::minizipstatic)
+            _tobasa_add_link_dependency(TobasaDeps::minizip minizip::minizipstatic)
+         elseif(TARGET minizip::minizip)
+            _tobasa_add_link_dependency(TobasaDeps::minizip minizip::minizip)
+         else()
+            find_dependency(PkgConfig)
+            pkg_check_modules(TOBASA_MINIZIP REQUIRED IMPORTED_TARGET "minizip>=@TOBASA_MINIZIP_VERSION_MIN@")
+            _tobasa_add_link_dependency(TobasaDeps::minizip PkgConfig::TOBASA_MINIZIP)
+         endif()
+      endif()
+   else()
+      find_dependency(DCMTK @TOBASA_DCMTK_VERSION_MIN@ CONFIG REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::dcmtk DCMTK::DCMTK)
+
+      find_package(minizip @TOBASA_MINIZIP_VERSION_MIN@ CONFIG QUIET)
+      if(TARGET MINIZIP::minizipstatic)
+         _tobasa_add_link_dependency(TobasaDeps::minizip MINIZIP::minizipstatic)
+      elseif(TARGET MINIZIP::minizip)
+         _tobasa_add_link_dependency(TobasaDeps::minizip MINIZIP::minizip)
+      elseif(TARGET minizip::minizipstatic)
+         _tobasa_add_link_dependency(TobasaDeps::minizip minizip::minizipstatic)
+      elseif(TARGET minizip::minizip)
+         _tobasa_add_link_dependency(TobasaDeps::minizip minizip::minizip)
+      else()
+         find_dependency(PkgConfig)
+         pkg_check_modules(TOBASA_MINIZIP REQUIRED IMPORTED_TARGET "minizip>=@TOBASA_MINIZIP_VERSION_MIN@")
+         _tobasa_add_link_dependency(TobasaDeps::minizip PkgConfig::TOBASA_MINIZIP)
+      endif()
+   endif()
 endif()
 
 if(@TOBASA_PACKAGE_NEEDS_SPDLOG@)
-   find_dependency(spdlog CONFIG REQUIRED)
-   _tobasa_add_link_dependency(TobasaDeps::spdlog spdlog::spdlog)
+   if(@TOBASA_PACKAGE_USE_BUNDLED_SPDLOG@)
+      _tobasa_add_header_dependency( TobasaDeps::spdlog TOBASA_SPDLOG_INCLUDE_DIR spdlog/spdlog.h)
+   else()
+      find_dependency(spdlog @TOBASA_SPDLOG_VERSION_MIN@ CONFIG REQUIRED)
+      _tobasa_add_link_dependency(TobasaDeps::spdlog spdlog::spdlog)
+   endif()
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/TobasaTargets.cmake")

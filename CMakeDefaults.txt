@@ -1,55 +1,45 @@
-# -------------------------------------------------------
-# Default paths for third-party libraries
-# -------------------------------------------------------
-
-if(WIN32)
-
-   # Specify the Visual Studio version used to build the dependent libraries.
-   # We maintain two sets of prebuilt libraries compiled with Visual Studio 2017
-   # and Visual Studio 2022. Make sure the selected version matches the compiler
-   # used to build Tobasa.
-   #
-   # Supported values: vs2022, vs2017
-   set(MSVS_VER "vs2017")
-
-   # Tobasa Library build as static library, CRT Linkage: static,  Deps Library Linkage: static
-   set(MSVS_LINK "static")
-
-   if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
-      # One Tobasa DLL, dynamic CRT, and static third-party libraries.
-      set(MSVS_LINK "tbs-shared-monolithic")
-   elseif(TOBASA_BUILD_SHARED_LIB)
-      # Tobasa Library build as shared library, CRT Linkage: dynamic, Deps Library Linkage: static
-      set(MSVS_LINK "tbs-shared")
-   endif()
-
-   if(TOBASA_BUILD_WITH_VCPKG)         
-      set(VCPKG_TARGET_TRIPLET_DEF     "x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-      set(VCPKG_OVERLAY_PORTS_DEF      "d:/vcpkg/my_ports_${MSVS_VER}" )
-      set(VCPKG_TOOLCHAIN_FILE_DEF     "d:/vcpkg/scripts/buildsystems/vcpkg.cmake" )
-   endif() 
-
-   set(TOBASA_OPENSSL_DIR_DEF          "d:/dev/tbs_3rdparty_packages/openssl_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-   set(TOBASA_LIBPQ_DIR_DEF            "d:/dev/tbs_3rdparty_packages/libpq_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-   set(TOBASA_SQLITE3_DIR_DEF          "d:/dev/tbs_3rdparty_packages/sqlite3_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-   set(TOBASA_ZLIB_DIR_DEF             "d:/dev/tbs_3rdparty_packages/zlib_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-   set(TOBASA_MINIZIP_DIR_DEF          "d:/dev/tbs_3rdparty_packages/minizip_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-   set(TOBASA_MARIADB_DIR_DEF          "d:/dev/tbs_3rdparty_packages/libmariadb_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-
-   set(TOBASA_PROTOBUF_DIR_DEF         "d:/dev/tbs_3rdparty_packages/protobuf_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-   set(TOBASA_HTTP2_DIR_DEF            "d:/dev/tbs_3rdparty_packages/nghttp2_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-
-   set(TOBASA_LIBPNG_DIR_DEF           "d:/dev/tbs_3rdparty_packages/libpng_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-   set(TOBASA_LIBXML2_DIR_DEF          "d:/dev/tbs_3rdparty_packages/libxml2_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-   set(TOBASA_OPENJPEG_DIR_DEF         "d:/dev/tbs_3rdparty_packages/openjpeg_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-   set(TOBASA_LIBTIFF_DIR_DEF          "d:/dev/tbs_3rdparty_packages/tiff_x64-windows-${MSVS_LINK}-${MSVS_VER}" )
-
-else()
-   set(TOBASA_PROTOBUF_DIR_DEF         "/opt/protobuf" )
-   set(TOBASA_HTTP2_DIR_DEF            "/opt/nghttpd" )
+# -----------------------------------------------------------------------
+# Visual studio versions and build mode
+#------------------------------------------------------------------------
+# Specify the Visual Studio version used to build the dependent libraries.
+# We maintain two sets of prebuilt libraries compiled with Visual Studio 2017
+# and Visual Studio 2022. Make sure the selected version matches the compiler
+# used to build Tobasa.
+#
+# Supported values: vs2022, vs2017
+set(_msvs_ver        "vs2017")
+# Tobasa Library build as static library, CRT Linkage: static,  Deps Library Linkage: static
+set(_msvs_link       "static")
+if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
+   # One Tobasa DLL, dynamic CRT, and static third-party libraries.
+   set(_msvs_link    "tbs-shared-monolithic")
+elseif(TOBASA_BUILD_SHARED_LIB)
+   # Tobasa Library build as shared library, CRT Linkage: dynamic, Deps Library Linkage: static
+   set(_msvs_link    "tbs-shared")
 endif()
 
+
+
+# -----------------------------------------------------------------------
+# Default paths for third-party libraries
+# -----------------------------------------------------------------------
+set(TOBASA_OPENSSL_DIR_DEF        "d:/dev/tbs_3rdparty_packages/openssl_x64-windows-${_msvs_link}-${_msvs_ver}" )
+set(TOBASA_LIBPQ_DIR_DEF          "d:/dev/tbs_3rdparty_packages/libpq_x64-windows-${_msvs_link}-${_msvs_ver}" )
+
+set(TOBASA_ZLIB_DIR_DEF           "d:/dev/tbs_3rdparty_packages/zlib_x64-windows-${_msvs_link}-${_msvs_ver}" )
+set(TOBASA_MINIZIP_DIR_DEF        "d:/dev/tbs_3rdparty_packages/minizip_x64-windows-${_msvs_link}-${_msvs_ver}" )
+set(TOBASA_SQLITE3_DIR_DEF        "d:/dev/tbs_3rdparty_packages/sqlite3_x64-windows-${_msvs_link}-${_msvs_ver}" )
+set(TOBASA_MARIADB_DIR_DEF        "d:/dev/tbs_3rdparty_packages/libmariadb_x64-windows-${_msvs_link}-${_msvs_ver}" )
+set(TOBASA_PROTOBUF_DIR_DEF       "d:/dev/tbs_3rdparty_packages/protobuf_x64-windows-${_msvs_link}-${_msvs_ver}" )
+set(TOBASA_HTTP2_DIR_DEF          "d:/dev/tbs_3rdparty_packages/nghttp2_x64-windows-${_msvs_link}-${_msvs_ver}" )
+
+
+# -----------------------------------------------------------------------
+# Default paths for build tools
 # Leave these unset to discover the tools from PATH.
+# -----------------------------------------------------------------------
+
+set(TOBASA_PATCH_EXECUTABLE          "d:/programs/Git/usr/bin/patch.exe")
 
 # Optional OpenSSLL source-build tools.
 set(TOBASA_PERL_EXECUTABLE           "d:/programs/Perl/perl/bin/perl.exe")
@@ -62,3 +52,14 @@ set(TOBASA_POSTGRES_PERL_EXECUTABLE   "d:/programs/Perl/perl/bin/perl.exe")
 set(TOBASA_POSTGRES_PYTHON_EXECUTABLE "d:/programs/python/python.exe")
 set(TOBASA_MESON_EXECUTABLE           "d:/programs/python/Scripts/meson.exe")
 set(TOBASA_POSTGRES_NINJA_EXECUTABLE  "d:/programs/python/Scripts/ninja.exe")
+
+
+if(CMAKE_HOST_WIN32)
+   if(DEFINED TOBASA_PATCH_EXECUTABLE AND EXISTS "${TOBASA_PATCH_EXECUTABLE}")
+      set(_patch "${TOBASA_PATCH_EXECUTABLE}")
+   else()
+      find_program(_patch NAMES patch REQUIRED)
+   endif()
+else()
+   find_program(_patch NAMES patch REQUIRED)
+endif()

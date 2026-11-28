@@ -12,7 +12,6 @@ endif()
 # -------------------------------------------------------
 # Core Tobasa webapp resources
 if(TOBASA_BUILD_IN_MEMORY_RESOURCES)
-
    file(GLOB_RECURSE APPSERVER_TEMPLATE_FILES "${PROJECT_SOURCE_DIR}/views/*.tpl")
    # HTML templates
    add_custom_command(
@@ -25,7 +24,6 @@ if(TOBASA_BUILD_IN_MEMORY_RESOURCES)
       OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/resources/wwwroot_resources.cpp"
       COMMAND generate_resources_file ${PROJECT_SOURCE_DIR}/wwwroot wwwroot ${CMAKE_CURRENT_BINARY_DIR}/resources/wwwroot_resources.cpp getWwwrootResources wwwroot
       DEPENDS generate_resources_file )
-
 endif()
 
 # Embedded Default configuration files
@@ -34,7 +32,6 @@ add_custom_command(
    OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/resources/config_resources.cpp"
    COMMAND generate_resources_file ${PROJECT_SOURCE_DIR}/configuration_embed config ${CMAKE_CURRENT_BINARY_DIR}/resources/config_resources.cpp getConfigResources config
    DEPENDS generate_resources_file ${APPSERVER_CONFIG_FILES} )
-# message(STATUS "Found Application configuration files: ${APPSERVER_CONFIG_FILES}")
 
 # Embedded Default TLS Certificates
 add_custom_command(
@@ -47,22 +44,18 @@ add_custom_command(
    OUTPUT "${PROJECT_SOURCE_DIR}/src/build_info.cpp"
    COMMAND generate_build_info ${PROJECT_SOURCE_DIR}/src/build_info.cpp
    DEPENDS generate_build_info ) 
-   #COMMENT "Generating build_info.cpp")
 
 # -------------------------------------------------------
 file(GLOB APP_SOURCES_LIST 
    ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp
    ${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.cpp
-   ${CMAKE_CURRENT_SOURCE_DIR}/src/middleware/*.cpp
-   ${CMAKE_CURRENT_SOURCE_DIR}/src/antri/*.cpp )
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/middleware/*.cpp )
 
 file(GLOB APP_HEADERS_LIST CONFIGURE_DEPENDS
    ${CMAKE_CURRENT_SOURCE_DIR}/src/*.h
    ${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.h
    ${CMAKE_CURRENT_SOURCE_DIR}/src/db_migrations/*.h
    ${CMAKE_CURRENT_SOURCE_DIR}/src/middleware/*.h
-   ${CMAKE_CURRENT_SOURCE_DIR}/src/antri/*.h
-   ${CMAKE_CURRENT_SOURCE_DIR}/src/antri/entity/*.h 
    ${CMAKE_CURRENT_SOURCE_DIR}/src/resources/config_resources.h 
    ${CMAKE_CURRENT_SOURCE_DIR}/src/resources/tls_asset_resources.h )
 
@@ -105,5 +98,3 @@ if(TOBASA_BUILD_TESTS)
          ${CMAKE_CURRENT_SOURCE_DIR}/src/test_ws/proto/*.cc )
    endif()
 endif()
-# -------------------------------------------------------
-

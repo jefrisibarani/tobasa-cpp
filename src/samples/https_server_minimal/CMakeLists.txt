@@ -65,9 +65,7 @@ function(configure_https_server_target target source_file)
    if(TOBASA_CREATE_PACKAGE_OUTPUT_DIR)
       set(package_output_dir ${TOBASA_PACKAGE_OUTPUT_DIR}/${PROJECT_NAME}/${target}/$<$<CONFIG:Debug>:debug>$<$<CONFIG:Release>:release>)
 
-      add_custom_command(TARGET ${target} POST_BUILD
-         COMMAND ${CMAKE_COMMAND} -E copy_directory
-            $<TARGET_FILE_DIR:${target}>/ ${package_output_dir}/ )
+      tobasa_stage_package_directory(${target} "${package_output_dir}")
 
       add_custom_command(TARGET ${target} POST_BUILD
          COMMAND ${CMAKE_COMMAND} -E rm -rf ${package_output_dir}/CMakeFiles )

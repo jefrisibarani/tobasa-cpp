@@ -4,6 +4,10 @@ endif()
 
 string(REPLACE "|" ";" runtime_search_dirs "${TOBASA_RUNTIME_SEARCH_DIRS}")
 
+if(POLICY CMP0207)
+   cmake_policy(SET CMP0207 NEW)
+endif()
+
 file(GET_RUNTIME_DEPENDENCIES
    EXECUTABLES "${TOBASA_RUNTIME_EXECUTABLE}"
    DIRECTORIES ${runtime_search_dirs}
@@ -29,8 +33,7 @@ foreach(runtime_dependency IN LISTS resolved_dependencies)
 endforeach()
 
 if(unresolved_dependencies)
-   message(WARNING
-      "Unresolved runtime dependencies for ${TOBASA_RUNTIME_EXECUTABLE}: ${unresolved_dependencies}")
+   message(WARNING "Unresolved runtime dependencies for ${TOBASA_RUNTIME_EXECUTABLE}: ${unresolved_dependencies}")
 endif()
 
 if(conflicting_dependencies_FILENAMES)
@@ -43,7 +46,6 @@ if(conflicting_dependencies_FILENAMES)
    endforeach()
 
    if(filtered_conflicting_dependencies)
-      message(WARNING
-         "Conflicting runtime dependency names: ${filtered_conflicting_dependencies}")
+      message(WARNING "Conflicting runtime dependency names: ${filtered_conflicting_dependencies}")
    endif()
 endif()

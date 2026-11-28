@@ -2,6 +2,16 @@
 
 This index groups the repository's main documents by topic.
 
+## Build and installation
+
+These documents cover repository setup, dependency selection, and build modes.
+
+| Document | What it covers |
+| --- | --- |
+| [`BUILD.md`](BUILD.md) | Prerequisites, dependency providers, CMake options, platform build commands, tests, outputs, and install components. |
+| [`third_party_libraries.md`](dev_notes/third_party_libraries.md) | Third-party library providers, pinned versions, source builds, prebuilt options, and install behavior. |
+| [`shared_monolithic_build.md`](src/monolithic/shared_monolithic_build.md) | Building Tobasa modules as one shared `tobasa_monolithic` library on Windows and with CMake targets. |
+
 ## Development notes
 
 These technical notes explain internal subsystem behavior, startup, and execution flows.
@@ -9,10 +19,10 @@ These technical notes explain internal subsystem behavior, startup, and executio
 | Document | What it covers |
 | --- | --- |
 | [`plugin.md`](dev_notes/plugin.md) | Plugin factories, dynamic loading, lifecycle, lookup, and app-server session-store plugins. |
-| [`third_party_libraries.md`](dev_notes/third_party_libraries.md) | Bundled, discovered, and prebuilt dependencies, including provider and linkage behavior across Tobasa build modes. |
-| [`_dependencies_install.md`](dev_notes/_dependencies_install.md) | Install-rule availability for dependencies configured by Tobasa's `tobasa_configure_*` macros and the SDK's external-dependency policy. |
+| [`http_client.md`](dev_notes/http_client.md) | HTTP/1 client components, request scheduling, connection pooling, synchronous and asynchronous operation, and shutdown. |
 | [`http_connection_cleanup_flow.md`](dev_notes/http_connection_cleanup_flow.md) | How an HTTP connection is removed after the browser closes it or the socket reports an error. |
 | [`http_server_request_handling_flow.md`](dev_notes/http_server_request_handling_flow.md) | Low-level HTTP/1.x parsing, connection registration, and request processing. |
+| [`http_tls_setup_flow.md`](dev_notes/http_tls_setup_flow.md) | Server TLS context setup, SNI host contexts, certificates, DH parameters, and HTTP/2 negotiation. |
 | [`sse_connection_cleanup_flow.md`](dev_notes/sse_connection_cleanup_flow.md) | How an SSE connection is removed after the client disconnects. |
 | [`webservice_app_start_flow.md`](dev_notes/webservice_app_start_flow.md) | How the application server is assembled and started from `main.cpp`. |
 | [`webservice_request_handling_flow.md`](dev_notes/webservice_request_handling_flow.md) | The practical path from a browser request through middleware, routing, and controllers. |
@@ -104,6 +114,7 @@ These README files explain the sample applications under `src/samples`.
 | [`https_server_minimal/README.md`](src/samples/https_server_minimal/README.md) | A minimal HTTPS server with request handling using a worker pool or the I/O thread. |
 | [`tobasasql/README.md`](src/samples/tobasasql/README.md) | Direct SQL connections, runtime database configuration, services, transactions, connection pools, and MySQL checks. |
 | [`plugin_dummy/README.md`](src/samples/plugin_dummy/README.md) | Building a shared plugin and loading it through `PluginManager`. |
+| [`dynamic_lib/README.md`](src/samples/dynamic_lib/README.md) | Building and using Tobasa dynamic libraries. |
 | [`tobasa/README.md`](src/samples/tobasa/README.md) | Core-library sample, including dynamic plugin loading. |
 
 ## Suggested starting points

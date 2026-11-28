@@ -116,6 +116,12 @@ int main(int argc, char* argv[])
 
          const auto executableDir = std::filesystem::path(path::executableDir());
          candidatePaths.push_back((executableDir / "plugins").string());
+         
+#ifdef TOBASA_INSTALL_LIBDIR
+         candidatePaths.push_back(
+            (executableDir / ".." / TOBASA_INSTALL_LIBDIR / "tobasa" / "plugins")
+               .lexically_normal().string());
+#endif
 
          pluginManager.loadPluginsFromFolder(candidatePaths);
          auto x = 1;

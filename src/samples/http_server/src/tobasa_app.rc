@@ -11,14 +11,14 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "FileVersion", "1.0.0.0\0"
-      VALUE "ProductVersion", "Tobasa HTTP Server Sample 1.0\0"
       VALUE "CompanyName", "Tobasa\0"
-      VALUE "FileDescription", "Tobasa HTTP Server Sample\0"
-      VALUE "InternalName", "Tobasa HTTP Server Sample \0"
-      VALUE "LegalCopyright", "(C) 2016-2026 Jefri Sibarani\0"
-      VALUE "OriginalFilename", "http_server.exe\0"
+      VALUE "FileVersion", "1.0.0.0\0"
+      VALUE "ProductVersion", "1.0\0"
       VALUE "ProductName", "Tobasa HTTP Server Sample\0"
+      VALUE "FileDescription", "Tobasa HTTP Server Sample\0"
+      VALUE "OriginalFilename", "http_server.exe\0"
+      VALUE "InternalName", "http_server.exe\0"
+      VALUE "LegalCopyright", "(C) 2016-2026 Jefri Sibarani\0"
     END
   END
   BLOCK "VarFileInfo"

@@ -3,29 +3,31 @@ include(CTest)
 include(GoogleTest)
 
 if(NOT TARGET tobasa_test_support)
-   add_subdirectory(${CMAKE_SOURCE_DIR}/src/test_support
-      ${CMAKE_BINARY_DIR}/src/test_support EXCLUDE_FROM_ALL)
-endif()
-
-set(TOBASA_GOOGLETEST_VERSION "v1.14.0" CACHE STRING "GoogleTest version used by all Tobasa modules")
-
-set(_tobasa_googletest_download_options)
-if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
-   list(APPEND _tobasa_googletest_download_options DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+   add_subdirectory(${CMAKE_SOURCE_DIR}/src/test_support ${CMAKE_BINARY_DIR}/src/test_support EXCLUDE_FROM_ALL)
 endif()
 
 if(NOT TARGET GTest::gtest_main)
-   FetchContent_Declare(
-      googletest
-      URL "https://github.com/google/googletest/archive/refs/tags/${TOBASA_GOOGLETEST_VERSION}.tar.gz"
-      ${_tobasa_googletest_download_options}
-   )
+   set(gtest_force_shared_crt ON  CACHE BOOL "" FORCE)
+   set(BUILD_GMOCK            OFF CACHE BOOL "" FORCE)
+   set(INSTALL_GTEST          OFF CACHE BOOL "" FORCE)
 
-   set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-   set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
-   set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
-
-   FetchContent_MakeAvailable(googletest)
+   check_deps_lib_source_archive("googletest" "${TOBASA_GOOGLETEST_VERSION}" _has_googletest_archive _googletest_archive)
+   if(_has_googletest_archive)
+      message(STATUS "tobasa Using GoogleTest Archive ${_googletest_archive}")
+      extract_deps_lib_source_archive("${_googletest_archive}" "${CMAKE_BINARY_DIR}/_deps/googletest-src" googletest_SOURCE_DIR)
+      set(googletest_BINARY_DIR "${CMAKE_BINARY_DIR}/_deps/googletest-build")
+      add_subdirectory("${googletest_SOURCE_DIR}" "${googletest_BINARY_DIR}" EXCLUDE_FROM_ALL)
+   else()
+      message(STATUS "tobasa Fetching GoogleTest ${TOBASA_GOOGLETEST_VERSION}")
+      FetchContent_Declare(
+         googletest
+         URL "https://github.com/google/googletest/archive/refs/tags/v${TOBASA_GOOGLETEST_VERSION}.tar.gz"
+         DOWNLOAD_NAME "googletest-${TOBASA_GOOGLETEST_VERSION}.tar.gz"
+         DOWNLOAD_DIR  "${TOBASA_DEPENDENCIES_DOWNLOAD_DIR}"
+         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+      )
+      FetchContent_MakeAvailable(googletest)
+   endif()
 endif()
 
 function(tobasa_add_google_test target_name)
@@ -47,5 +49,5 @@ function(tobasa_add_google_test target_name)
       ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib/$<CONFIG>"
    )
 
-   gtest_discover_tests(${target_name})
+   gtest_discover_tests(${target_name} DISCOVERY_MODE PRE_TEST)
 endfunction()

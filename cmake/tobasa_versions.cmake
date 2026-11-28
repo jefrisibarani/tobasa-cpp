@@ -1,0 +1,95 @@
+# Minimum versions apply to system and VCPKG package discovery; source versions
+# remain independently pinned below.
+set(TOBASA_OPENSSL_VERSION          "3.5.9")
+set(TOBASA_OPENSSL_VERSION_MIN      "1.1.1")
+set(TOBASA_OPENSSL_ARCHIVE_SHA256   "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a")
+
+set(TOBASA_LIBPQ_VERSION            "17.11")
+set(TOBASA_LIBPQ_VERSION_MIN        "12.22")    # 12.22(ubuntu 20.4) 16.2(vcpkg) 18.6(ubuntu 26.04)
+set(TOBASA_LIBPQ_VERSION_TAG        "REL_17_11")
+set(TOBASA_LIBPQ_ARCHIVE_SHA256     "5367f6fb2ec97efe1eb2e0c7926bb33438e51b0bd3a9733b88498056a7dc9a7e")
+
+set(TOBASA_ZLIB_VERSION             "1.3.2")
+set(TOBASA_ZLIB_VERSION_MIN         "1.2.11")
+
+set(TOBASA_MINIZIP_VERSION          "1.3.1")
+set(TOBASA_MINIZIP_VERSION_MIN      "1.2.8")
+
+# Note: RETURNING clause available since version 3.35.0
+set(TOBASA_SQLITE3_VERSION_MIN      "3.45.2")   # 3.45.2(vcpkg) 3.46.1(ubuntu 26.04)
+set(TOBASA_SQLITE3_VERSION          "3.54.1")
+set(TOBASA_SQLITE3_ARCHIVE_SHA3_256 "92281c86e2957f9b9305890f9ac04204caa7b677cc868dc326d942689df28e30")
+set(TOBASA_SQLITE3MC_VERSION        "2.7.1")    # 3.54.1
+set(TOBASA_SQLITE3MC_VERSION_MIN    "2.7.1")    # 3.54.1
+
+set(TOBASA_PNG_VERSION              "1.6.59")
+set(TOBASA_PNG_VERSION_MIN          "1.6.37")
+
+set(TOBASA_PROTOBUF_VERSION         "21.12")
+set(TOBASA_PROTOBUF_VERSION_MIN     "3.21.0")
+
+set(TOBASA_NGHTTP2_VERSION          "1.71.0")
+set(TOBASA_NGHTTP2_VERSION_MIN      "1.60.0")   # 1.60.0(vcpkg)  1.68.0(ubuntu 26.04)
+set(TOBASA_NGHTTP2_ARCHIVE_SHA256   "0cdd35ecec77919b4b7b245f87fe8d2216e3d62da854eb0838c594ff058042fc")
+
+set(TOBASA_XLSXWRITER_VERSION       "1.2.4")
+set(TOBASA_XLSXWRITER_VERSION_MIN   "1.2.4")
+
+set(TOBASA_LIBICONV_VERSION         "1.19")
+set(TOBASA_LIBICONV_VERSION_MIN     "1.19")
+
+set(TOBASA_LIBLZMA_VERSION          "5.8.4")
+set(TOBASA_LIBLZMA_VERSION_MIN      "5.2.4")
+
+set(TOBASA_JPEGTURBO_VERSION        "3.0.2")
+# FindJPEG reports JPEG_LIB_VERSION (the ABI level), not the upstream release.
+set(TOBASA_JPEGTURBO_VERSION_MIN    "62")
+set(TOBASA_OPENJPEG_VERSION         "2.5.2")
+set(TOBASA_OPENJPEG_VERSION_MIN     "2.3.1")
+
+set(TOBASA_LIBTIFF_VERSION          "4.7.2")
+set(TOBASA_LIBTIFF_VERSION_MIN      "4.1.0")
+
+set(TOBASA_LIBXML2_VERSION          "2.15.4")
+set(TOBASA_LIBXML2_VERSION_MIN      "2.9.10")
+
+set(TOBASA_DCMTK_VERSION            "3.6.8")
+set(TOBASA_DCMTK_VERSION_MIN        "3.6.8")
+
+set(TOBASA_LIBHARU_VERSION          "2.4.6")
+set(TOBASA_LIBHARU_VERSION_MIN      "2.4.6")
+
+set(TOBASA_MARIADB_VERSION          "3.4.11")
+set(TOBASA_MARIADB_VERSION_MIN      "3.1.21")
+
+set(TOBASA_ODBC_VERSION             "2.3.14") # 2.3.14(ubuntu 26.04) 2.3.6(ubuntu 20.04)
+set(TOBASA_ODBC_VERSION_MIN         "2.3.6")
+
+set(TOBASA_ASIO_VERSION             "1.38.2")
+set(TOBASA_ASIO_VERSION_MIN         "1.38.2")
+
+set(TOBASA_DATE_VERSION             "3.0.5")
+set(TOBASA_DATE_VERSION_MIN         "3.0.5")
+
+set(TOBASA_FMT_VERSION              "12.0.0")
+set(TOBASA_FMT_VERSION_MIN          "12.0.0")
+
+set(TOBASA_JWTCPP_VERSION           "0.7.1")
+set(TOBASA_JWTCPP_VERSION_MIN       "0.7.1")
+
+set(TOBASA_NLOHMANN_VERSION         "3.12.0")
+set(TOBASA_NLOHMANN_VERSION_MIN     "3.12.0")
+
+set(TOBASA_SPDLOG_VERSION           "1.17.0")
+set(TOBASA_SPDLOG_VERSION_MIN       "1.17.0")
+
+set(TOBASA_UTF8CPP_VERSION          "4.0.8")
+set(TOBASA_UTF8CPP_VERSION_MIN      "4.0.8")
+
+set(TOBASA_GOOGLETEST_VERSION       "1.14.0")
+set(TOBASA_GOOGLETEST_VERSION_MIN   "1.14.0")
+
+
+if(TOBASA_BUILD_WITH_VCPKG)
+elseif(TOBASA_FIND_DEPS)
+endif()

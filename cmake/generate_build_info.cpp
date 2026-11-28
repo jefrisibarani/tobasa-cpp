@@ -30,7 +30,17 @@ std::string detectCompilerId() {
 std::string detectCompilerVersion() 
 {
 #if defined(_MSC_VER)
+#if defined(_MSC_FULL_VER)
+   std::string version = std::to_string(_MSC_VER / 100) + "." +
+      std::to_string(_MSC_VER % 100) + "." +
+      std::to_string(_MSC_FULL_VER % 100000);
+#if defined(_MSC_BUILD)
+   version += "." + std::to_string(_MSC_BUILD);
+#endif
+   return version;
+#else
    return std::to_string(_MSC_VER);
+#endif
 #elif defined(__clang__)
    return std::to_string(__clang_major__) + "." +
           std::to_string(__clang_minor__) + "." +

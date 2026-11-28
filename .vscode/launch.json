@@ -1,56 +1,69 @@
 {
-	// Use IntelliSense to learn about possible attributes.
-	// Hover to view descriptions of existing attributes.
-	// For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
-	"version": "0.2.0",
-	"configurations": [
-		{
-			"name": "Debug (Linux)",
-			"type": "cppdbg",
-			"request": "launch",
-			"program": "${workspaceFolder}/build/src/app_server/webservice",
-			"args": [],
-			"stopAtEntry": false,
-			"cwd": "${workspaceFolder}/build/src/app_server/",
-			"environment": [],
-			"externalConsole": false,
-			"MIMode": "gdb",
-			"setupCommands": [
-				 {
-					  "description": "Enable pretty-printing for gdb",
-					  "text": "-enable-pretty-printing",
-					  "ignoreFailures": true
-				 },
-				 {
-					  "description": "Set Disassembly Flavor to Intel",
-					  "text": "-gdb-set disassembly-flavor intel",
-					  "ignoreFailures": true
-				 }
-			]
-		},
-		{
-			"name": "Debug (Windows)",
-			"type": "cppvsdbg",
-			"request": "launch",
-			"program": "${workspaceFolder}/build/src/app_server/Debug/webservice.exe",
-			"symbolSearchPath": "${workspaceFolder}\\build\\src\\app_server\\Debug\\",
-			"args": [],
-			"stopAtEntry": false,
-			"cwd": "${workspaceFolder}\\build\\src\\app_server\\Debug\\",
-			"environment": [],
-			"console": "externalTerminal"
-		},
-		{
-			"name": "Run (Windows)",
-			"type": "cppvsdbg",
-			"request": "launch",
-			"program": "${workspaceFolder}/build/src/app_server/Release/webservice.exe",
-			"symbolSearchPath": "${workspaceFolder}\\build\\src\\app_server\\Release\\",
-			"args": [],
-			"stopAtEntry": false,
-			"cwd": "${workspaceFolder}\\build\\src\\app_server\\Release\\",
-			"environment": [],
-			"console": "externalTerminal"
-		}		
-	]
+   // Use IntelliSense to learn about possible attributes.
+   // Hover to view descriptions of existing attributes.
+   // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+   "version": "0.2.0",
+   "configurations": [
+   
+      {
+         "name": "Debug (Linux)",
+         "type": "cppdbg",
+         "request": "launch",
+         "program": "${workspaceFolder}/build/bin/Debug/webservice/webservice",
+         "args": [],
+         "stopAtEntry": false,
+         "cwd": "${workspaceFolder}/build/bin/Debug/webservice/",
+         "environment": [],
+         "externalConsole": false,
+         "MIMode": "gdb",
+         "setupCommands": [
+             {
+                 "description": "Enable pretty-printing for gdb",
+                 "text": "-enable-pretty-printing",
+                 "ignoreFailures": true
+             },
+             {
+                 "description": "Set Disassembly Flavor to Intel",
+                 "text": "-gdb-set disassembly-flavor intel",
+                 "ignoreFailures": true
+             }
+         ]
+      },
+      {
+         "name": "Debug (Windows)",
+         "type": "cppvsdbg",
+         "request": "launch",
+         "program": "${workspaceFolder}/build/bin/Debug/webservice/webservice.exe",
+         "symbolSearchPath": "${workspaceFolder}\\build\\bin\\\\Debug\\webservice\\",
+         "args": [],
+         "stopAtEntry": false,
+         "cwd": "${workspaceFolder}\\build\\bin\\\\Debug\\webservice\\",
+         "environment": [],
+         "console": "externalTerminal"
+      },
+      {
+         "name": "Run (Windows)",
+         "type": "cppvsdbg",
+         "request": "launch",
+         "program": "${workspaceFolder}/build/bin/Debug/webservice/webservice.exe",
+         "symbolSearchPath": "${workspaceFolder}\\build\\bin\\\\Debug\\webservice\\",
+         "args": [],
+         "stopAtEntry": false,
+         "cwd": "${workspaceFolder}\\build\\bin\\\\Debug\\webservice\\",
+         "environment": [],
+         "console": "externalTerminal"
+      },
+      {
+         "name": "Debug using_plugin app (Windows)",
+         "type": "cppvsdbg",
+         "request": "launch",
+         "program": "${workspaceFolder}/build/src/samples/using_plugin/app/Debug/using_plugin.exe",
+         "symbolSearchPath": "${workspaceFolder}\\build\\src\\samples\\using_plugin\\app\\Debug;${workspaceFolder}\\build\\src\\samples\\using_plugin\\plugin_dummy\\Debug;${workspaceFolder}\\build\\src\\samples\\using_plugin\\plugin_hello\\Debug",
+         "args": [],
+         "stopAtEntry": false,
+         "cwd": "${workspaceFolder}/build/src/samples/using_plugin/app/Debug",
+         "environment": [],
+         "console": "externalTerminal"
+      },
+   ]
 }

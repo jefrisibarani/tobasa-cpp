@@ -32,12 +32,19 @@ void doRunMigration(sql::SqlConnection<Driver>& conn)
       bool transactionStarted = false;
       try
       {
-
-         if constexpr ( std::is_same_v<Driver, sql::OdbcDriver>
-#if defined(TOBASA_SQL_USE_ADODB) && defined(_MSC_VER)
-            || std::is_same_v<Driver, sql::AdodbDriver> 
+#if defined(TOBASA_SQL_USE_ODBC)
+         constexpr bool useODBC = std::is_same_v<Driver, sql::OdbcDriver>;
+#else
+         constexpr bool useODBC = false;
 #endif
-         )
+
+#if defined(TOBASA_SQL_USE_ADODB) && defined(_MSC_VER)
+         constexpr bool usADO = std::is_same_v<Driver, sql::AdodbDriver>;
+#else
+         constexpr bool usADO = false;
+#endif
+
+         if constexpr (useODBC||usADO)
             conn.executeVoid("BEGIN TRANSACTION");
          else
             conn.executeVoid("BEGIN");

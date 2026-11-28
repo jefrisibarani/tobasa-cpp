@@ -1,18 +1,15 @@
 cmake_minimum_required(VERSION 3.24)
 cmake_policy(SET CMP0091 NEW)
+if(POLICY CMP0169)
+   cmake_policy(SET CMP0169 OLD)
+endif()
 if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
    cmake_policy(SET CMP0079 NEW)
 endif()
 
 project(tobasa VERSION 1.0 LANGUAGES CXX)
 
-if(NOT DEFINED TOBASA_EXTERNAL_DEPS_DIR)
-   set(TOBASA_EXTERNAL_DEPS_DIR "../ext")
-endif()
-
-option(TOBASA_FIND_DEPS "Use `find_package()` for including Tobasa dependencies." OFF)
 option(TOBASA_BUILD_IN_MEMORY_TZDB   "Whether to use compiled timezone data" OFF )
-
 
 # -------------------------------------------------------
 if(NOT CMAKE_CXX17_COMPILE_FEATURES)
@@ -42,16 +39,33 @@ endif()
 # -------------------------------------------------------
 # Formatting library
 # -------------------------------------------------------
+set(TOBASA_USE_BUNDLED_FMTLIB FALSE)
 if(NOT TOBASA_USE_STD_TEXT_FORMATTING)
    if(TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG)
-      find_package(fmt CONFIG REQUIRED) 
-   else()
+      find_package(fmt ${TOBASA_FMT_VERSION_MIN} CONFIG QUIET)
+      if(fmt_FOUND AND TARGET fmt::fmt)
+         set(_TOBASA_FMT_SYSTEM_FOUND TRUE)
+      else()
+         message(STATUS
+            "tobasa fmt ${TOBASA_FMT_VERSION_MIN} or newer not found; using bundled fmt")
+      endif()
+   endif()
+
+   if(NOT _TOBASA_FMT_SYSTEM_FOUND)
+      set(TOBASA_USE_BUNDLED_FMTLIB TRUE)
       message(STATUS "tobasa Using bundled format library")
-      add_subdirectory(${TOBASA_EXTERNAL_DEPS_DIR}/fmt ${CMAKE_BINARY_DIR}/_exts/fmt EXCLUDE_FROM_ALL)
+      if(NOT TARGET fmt::fmt)
+         add_library(tobasa_fmt INTERFACE)
+         add_library(fmt::fmt ALIAS tobasa_fmt)
+         target_include_directories(tobasa_fmt INTERFACE "${TOBASA_EXTERNAL_DEPS_DIR}/fmt/include")
+         target_compile_definitions(tobasa_fmt INTERFACE FMT_HEADER_ONLY)
+      endif()
    endif()
 else()
    message(STATUS "tobasa Using std::fmt formatting library")
 endif()
+tbrecord_configure_dependency("FMT" "${TOBASA_FMT_VERSION}" "${fmt_VERSION}" "${_TOBASA_FMT_SYSTEM_FOUND}" "" "" "${TOBASA_USE_BUNDLED_FMTLIB}")
+set(TOBASA_USE_BUNDLED_FMTLIB "${TOBASA_USE_BUNDLED_FMTLIB}" PARENT_SCOPE)
 
 
 # -------------------------------------------------------
@@ -68,12 +82,23 @@ endif()
 # -------------------------------------------------------
 # spdlog
 # -------------------------------------------------------
+set(TOBASA_USE_BUNDLED_SPDLOG FALSE)
 if(TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG)
-   find_package(spdlog REQUIRED)
-else()
+   find_package(spdlog ${TOBASA_SPDLOG_VERSION_MIN} CONFIG QUIET)
+   if(spdlog_FOUND AND TARGET spdlog::spdlog)
+      set(_TOBASA_SPDLOG_SYSTEM_FOUND TRUE)
+   else()
+      message(STATUS "tobasa spdlog ${TOBASA_SPDLOG_VERSION_MIN} or newer not found; using bundled spdlog")
+   endif()
+endif()
+
+if(NOT _TOBASA_SPDLOG_SYSTEM_FOUND)
+   set(TOBASA_USE_BUNDLED_SPDLOG TRUE)
    set(TOBASA_SPDLOG_INCLUDE_DIRS ${TOBASA_EXTERNAL_DEPS_DIR}/spdlog/include)
    message(STATUS "tobasa spdlog include dir: ${TOBASA_SPDLOG_INCLUDE_DIRS}")
 endif()
+tbrecord_configure_dependency("SPDLOG" "${TOBASA_SPDLOG_VERSION}" "${spdlog_VERSION}" "${_TOBASA_SPDLOG_SYSTEM_FOUND}" "" "" "${TOBASA_USE_BUNDLED_SPDLOG}")
+set(TOBASA_USE_BUNDLED_SPDLOG "${TOBASA_USE_BUNDLED_SPDLOG}" PARENT_SCOPE)
 
 
 # -------------------------------------------------------
@@ -107,19 +132,16 @@ function(configure_tobasa_target target)
       PUBLIC $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
    target_link_libraries(${target} PUBLIC
-      "$<INSTALL_INTERFACE:TobasaDeps::nlohmann>"
-      "$<INSTALL_INTERFACE:TobasaDeps::utf8cpp>")
+      "$<INSTALL_INTERFACE:TobasaDeps::nlohmann>" "$<INSTALL_INTERFACE:TobasaDeps::utf8cpp>")
 
    if(NOT TOBASA_USE_STD_TEXT_FORMATTING)
       if(TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG)
          target_link_libraries(${target} PUBLIC
-            "$<BUILD_INTERFACE:fmt::fmt>"
-            "$<INSTALL_INTERFACE:TobasaDeps::fmt>")
+            "$<BUILD_INTERFACE:fmt::fmt>" "$<INSTALL_INTERFACE:TobasaDeps::fmt>")
       else()
          message(STATUS "tobasa Using bundled Formatting fmt library")
          target_link_libraries(${target} PUBLIC
-            "$<BUILD_INTERFACE:fmt::fmt>"
-            "$<INSTALL_INTERFACE:TobasaDeps::fmt>")
+            "$<BUILD_INTERFACE:fmt::fmt>" "$<INSTALL_INTERFACE:TobasaDeps::fmt>")
       endif()
    endif()
 
@@ -152,10 +174,9 @@ function(configure_tobasa_target target)
       endif()
    endif()
 
-   if(TOBASA_FIND_DEPS OR TOBASA_BUILD_WITH_VCPKG)
-      target_link_libraries(${target} PRIVATE
-         "$<BUILD_INTERFACE:spdlog::spdlog>"
-         "$<INSTALL_INTERFACE:TobasaDeps::spdlog>")
+   if(_TOBASA_SPDLOG_SYSTEM_FOUND)
+      target_link_libraries(${target} PRIVATE 
+         "$<BUILD_INTERFACE:spdlog::spdlog>" "$<INSTALL_INTERFACE:TobasaDeps::spdlog>")
    else()
       message(STATUS "${target} use bundled spdlog")
       target_include_directories(${target} PRIVATE ${TOBASA_SPDLOG_INCLUDE_DIRS})
@@ -192,6 +213,10 @@ function(configure_tobasa_target target)
 endfunction()
 
 configure_tobasa_target(${TOBASA_MODULE_TARGET})
+
+if(WIN32 AND TOBASA_BUILD_SHARED_LIB AND NOT TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
+   target_sources(${TOBASA_MODULE_TARGET} PRIVATE "${PROJECT_SOURCE_DIR}/src/tobasa.rc")
+endif()
 
 
 # Show filtered headers in IDE

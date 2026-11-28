@@ -1,62 +1,109 @@
 # Third-Party Libraries
 
-This inventory covers third-party libraries referenced by the active CMake
-targets. Provider selection is per library: prebuilt options, VCPKG,
-`TOBASA_FIND_DEPS`, and source builds are not available in the same way for
-every dependency. See [BUILD.md](../BUILD.md#dependency-setup) for the general
-selection order.
+This document lists third-party libraries used by the active Tobasa CMake
+targets. See [BUILD.md](../BUILD.md#dependency-setup) for build options and
+provider selection.
 
-## Bundled and Fetched Sources
+Provider selection is implemented per dependency. A dependency can use:
 
-| Library | Use and source selection |
+- a CMake prebuilt-library option;
+- VCPKG or CMake package discovery;
+- a Tobasa source build or downloaded archive;
+- a bundled header-only library;
+- a system library or platform SDK.
+
+The configuration summary printed after CMake configure shows the provider and
+resolved state for each dependency.
+
+## Bundled Libraries
+
+| Library | Version in `CMakeLists.txt` | Use |
+| --- | --- | --- |
+| Asio | 1.38.2 | Standalone networking for HTTP and LIS. Bundled headers in `src/ext/asio`. |
+| jwt-cpp | 0.7.1 | Web tokens. Bundled headers in `src/ext/jwt-cpp`. |
+| nlohmann/json | 3.12.0 | JSON support. Bundled headers in `src/ext/nlohmann`. |
+| utf8cpp | 4.0.8 | UTF-8 handling. Bundled headers in `src/ext/utf8cpp`. |
+| fmt | 12.0.0 | Formatting fallback. Uses `src/ext/fmt` when `std::format` is unavailable and no package is selected. |
+| spdlog | 1.17.0 | Logging. Uses `src/ext/spdlog` unless a discovered VCPKG or CMake package is available. |
+| date/tz | 3.0.5 | Calendar and timezone fallback when the compiler standard library does not provide the required support. |
+
+## Downloaded or Source-Built Libraries
+
+| Library | Pinned source version | Provider behavior |
+| --- | --- | --- |
+| OpenSSL | 3.5.9 | Prepared with the Tobasa build script, downloaded and built, or selected with `TOBASA_USE_PREBUILT_OPENSSL`. Package discovery and VCPKG try `find_package(OpenSSL)`. |
+| zlib | 1.3.2 | Prebuilt, discovered with CMake or VCPKG, or downloaded and built. Source builds use static zlib. |
+| MiniZip | 1.3.1 | Prebuilt or package-discovered; normally uses zlib's MiniZip source. |
+| Official SQLite3 | 3.54.1 | Prebuilt, discovered with CMake or VCPKG, or downloaded and built. |
+| SQLite3 Multiple Ciphers | 2.7.1 | Selected with `TOBASA_USE_SQLITE3_MC=ON`, with prebuilt or package/source fallback. |
+| PostgreSQL/libpq | 17.11 | Prepared or prebuilt with `TOBASA_SQL_USE_PREBUILT_LIBPQ`, discovered with CMake or VCPKG, or downloaded and built. |
+| MariaDB Connector/C | 3.4.11 | Prebuilt, discovered with CMake/VCPKG or pkg-config, or downloaded and built. |
+| nghttp2 | 1.71.0 | Enabled by `TOBASA_HTTP_USE_HTTP2`; supports prebuilt libraries, VCPKG/pkg-config discovery, and source/build fallback. |
+| Protocol Buffers | 21.12 | Used for protobuf-based tests. Supports discovered or prebuilt libraries. |
+| GoogleTest | 1.14.0 | Downloaded when tests are enabled and no suitable package target already exists. Override with `TOBASA_GOOGLETEST_VERSION`. |
+
+The source archives and download cache are in `_downloads`. Prepared OpenSSL
+and libpq builds are written under `_deps_bin` unless CMake variables override
+their install directories.
+
+## System and Package Libraries
+
+| Library | Provider behavior |
 | --- | --- |
-| Asio | Networking in HTTP and LIS. Bundled headers in `src/ext/asio`. |
-| date/tz | Calendar and time zones when the standard library lacks support. Uses `src/ext/date`, unless package discovery is selected with in-memory timezone data disabled. |
-| fmt | Formatting when `std::format` is unavailable. Uses `src/ext/fmt`, or `find_package(fmt CONFIG)` with VCPKG/`TOBASA_FIND_DEPS`. |
-| GoogleTest | Tests. FetchContent downloads `v1.14.0` when tests are enabled and `GTest::gtest_main` is not already available. Override with `TOBASA_GOOGLETEST_VERSION`. |
-| jwt-cpp | Web token support. Bundled headers in `src/ext/jwt-cpp`. |
-| MariaDB Connector/C | MySQL/MariaDB SQL driver. Uses `src/ext/mariadb-connector-c` or fetches `v3.4.11`; package and prebuilt options are also available. |
-| Minizip | ZIP support from zlib's `contrib/minizip`; enabled when Tobasa builds zlib from source. |
-| nghttp2 | HTTP/2, enabled by default. Uses `src/ext/nghttp2` or fetches `v1.71.0`; can also use VCPKG, pkg-config, or a prebuilt library. |
-| nlohmann/json | JSON support in core and web. Bundled headers in `src/ext/nlohmann`. |
-| OpenSSL | TLS for HTTP and source-built SQL dependencies. Defaults to fetching and building `3.5.9`; prebuilt and package-discovery options are available. |
-| PostgreSQL/libpq | PostgreSQL SQL driver. Uses `src/ext/postgresql` if available; otherwise downloads `REL_17_11` for its source build. Prebuilt and package-discovery options are also available. |
-| spdlog | Logging in Tobasa Web. Uses bundled headers in `src/ext/spdlog`, or `find_package(spdlog)` with VCPKG/`TOBASA_FIND_DEPS`. |
-| SQLite3 MC | SQLite SQL driver. Uses `src/ext/sqlite3mc` or fetches `v2.6.1`; prebuilt and package-discovery options are also available. CMake currently forces `TOBASA_SQL_USE_SQLITE=ON`. |
-| utf8cpp | UTF-8 handling in core. Bundled headers in `src/ext/utf8cpp`. |
-| zlib | Compression in HTTP and MariaDB Connector/C. Uses `src/ext/zlib` or fetches `v1.3.2`; prebuilt and package-discovery options are also available. Source builds use static zlib. |
+| ODBC | Windows uses the platform ODBC SDK. Linux uses `find_package(ODBC)` or builds unixODBC 2.3.14 from source. |
+| ADO | Windows SQL driver that uses the Windows ADO/COM implementation. |
+| SQLite | The SQL module forces SQLite support on, so `TOBASA_SQL_USE_SQLITE=OFF` does not disable it. |
+| PostgreSQL | Controlled by `TOBASA_SQL_USE_PGSQL=ON`. |
+| MariaDB/MySQL | Controlled by `TOBASA_SQL_USE_MYSQL=ON`. |
+| Protocol Buffers | Controlled by test and chat-related build options. |
 
-The source directories are conditional inputs, not a promise that every build
-compiles every library. For example, `fmt` and `date/tz` are unnecessary when
-the corresponding standard-library feature is available. The libpng helpers
-and image paths in `CMakeDefaults.txt` are not used by the active target graph.
+On Linux, `TOBASA_FIND_DEPS=ON` enables package discovery. Package discovery
+uses `find_package()` or pkg-config as implemented for each dependency.
+`TOBASA_FIND_DEPS` is rejected on Windows.
 
-## System and Package Dependencies
+VCPKG is available only with MSVC. With
+`TOBASA_BUILD_WITH_VCPKG=ON`, CMake sets the VCPKG toolchain and target triplet
+before `project()`.
 
-| Dependency | Use and provider |
-| --- | --- |
-| ADO | Windows SQL driver; uses Windows ADO/COM facilities. |
-| ODBC | SQL driver; uses `find_package(ODBC REQUIRED)` when enabled. |
-| Protocol Buffers | Websocket tests or chat module. Uses `find_package(Protobuf)` with VCPKG/`TOBASA_FIND_DEPS`; otherwise uses the configured `TOBASA_PROTOBUF_DIR`. |
-| OpenSSL, PostgreSQL, zlib, SQLite3 MC, MariaDB Connector/C, nghttp2 | These can use packages or prebuilt libraries according to their respective options and platform. MariaDB and nghttp2 use pkg-config with `TOBASA_FIND_DEPS=ON` outside VCPKG. |
+The dependency-specific prebuilt options are:
+
+- `TOBASA_USE_PREBUILT_OPENSSL`
+- `TOBASA_SQL_USE_PREBUILT_LIBPQ`
+- `TOBASA_USE_PREBUILT_ZLIB`
+- `TOBASA_USE_PREBUILT_MINIZIP`
+- `TOBASA_USE_PREBUILT_SQLITE3`
+- `TOBASA_USE_PREBUILT_PROTOBUF`
+- `TOBASA_HTTP_USE_PREBUILT_NGHTTP2`
+- `TOBASA_SQL_USE_PREBUILT_MARIADB`
+
+Paths for these libraries are defined in `CMakeDefaults.txt`. Enabling a
+prebuilt option is required; defining a path alone does not select the library.
+
+## Installation
+
+The `TobasaDependencies` CMake install component contains locally built or
+prepared third-party libraries and headers. It is controlled by
+`TOBASA_INSTALL_DEPENDENCIES=ON` and can be installed separately:
+
+```bash
+cmake --install build-sdk --config Release --component TobasaDependencies
+```
+
+The `TobasaSDK` component contains Tobasa libraries and CMake package files.
+External packages obtained from VCPKG or system package discovery are not
+bundled and must be installed separately.
 
 ## Source-Build Linkage by Mode
 
-This table describes the linkage requested for source-built dependencies. The
-CRT column applies to MSVC; prebuilt libraries and package-manager targets may
+The CRT column applies to MSVC. Prebuilt libraries and package-manager targets
 use the linkage selected by their provider.
 
 | Tobasa mode | MSVC CRT | OpenSSL | libpq | SQLite3 MC | MariaDB Connector/C |
 | --- | --- | --- | --- | --- | --- |
 | Shared components (`TOBASA_BUILD_SHARED_LIB=ON`, monolithic `OFF`) | Dynamic | Shared | Shared | Shared | Shared (`libmariadb`) |
-| Monolithic shared (`TOBASA_BUILD_SHARED_LIB=ON`, monolithic `ON`) | Dynamic | Shared | Shared | Static (`sqlite3mc_static`) | Shared (`libmariadb`) |
-| Static (`TOBASA_BUILD_SHARED_LIB=OFF`) | Static | Static | Static | Static (`sqlite3mc_static`) | Static (`mariadbclient`) |
+| Monolithic shared (`TOBASA_BUILD_SHARED_LIB=ON`, monolithic `ON`) | Dynamic | Shared | Shared | Static | Shared (`libmariadb`) |
+| Static (`TOBASA_BUILD_SHARED_LIB=OFF`) | Static | Static | Static | Static | Static (`mariadbclient`) |
 
-OpenSSL and libpq follow `TOBASA_BUILD_SHARED_LIB`. MariaDB selects its DLL
-for either shared mode. SQLite3 MC is an exception: CMake builds it shared only
-for shared-component mode and static for monolithic or static mode. When
-OpenSSL is source-built, `mariadb_obj` depends on the OpenSSL build target so
-the headers are ready before MariaDB's C sources compile.
-
-Database integration tests may require running database services and local
-test configuration.
+MariaDB uses the DLL when either shared Tobasa mode is enabled. SQLite3 MC is
+built shared only for shared-component mode and static for monolithic or static
+mode.

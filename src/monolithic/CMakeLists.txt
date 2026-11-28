@@ -10,6 +10,11 @@ set(TOBASA_MONOLITHIC_COMPONENTS
 
 add_library(tobasa_monolithic SHARED)
 set_target_properties(tobasa_monolithic PROPERTIES EXPORT_NAME monolithic)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+   # Prevent static dependency symbols, especially OpenSSL, from interposing globally.
+   target_link_options(tobasa_monolithic PUBLIC "LINKER:--exclude-libs,ALL")
+endif()
+
 target_compile_definitions(tobasa_monolithic PRIVATE
    TBS_SHARED
    TBS_HTTP_SHARED

@@ -1,0 +1,26 @@
+#define IDR_VERSION 1
+IDR_VERSION VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS 0x00040004
+FILETYPE 0x00000002
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Tobasa\0"
+      VALUE "FileVersion", "1.0.0.0\0"
+      VALUE "ProductVersion", "1.0\0"
+      VALUE "ProductName", "Tobasa HTTP Library\0"
+      VALUE "FileDescription", "Tobasa HTTP Library\0"
+      VALUE "OriginalFilename", "tobasahttp.dll\0"
+      VALUE "InternalName", "tobasahttp.dll\0"
+      VALUE "LegalCopyright", "(C) 2016-2026 Jefri Sibarani\0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 0x04B0
+  END
+END

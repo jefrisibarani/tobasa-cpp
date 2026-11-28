@@ -31,6 +31,7 @@
    #endif
 #endif
 
+#include <algorithm>
 #include <string>
 #include <sstream>
 #include <filesystem>

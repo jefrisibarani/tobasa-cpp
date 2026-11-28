@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.24)
 cmake_policy(SET CMP0091 NEW)
+if(POLICY CMP0169)
+   cmake_policy(SET CMP0169 OLD)
+endif()
 if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
    cmake_policy(SET CMP0079 NEW)
 endif()
@@ -7,35 +10,21 @@ endif()
 # The project
 project(tobasahttp VERSION 1.0 LANGUAGES CXX)
 
-option(TOBASA_FIND_DEPS      "Use `find_package()` for including Tobasa HTTP dependencies." OFF)
-option(TOBASA_HTTP_USE_HTTP2 "Enable HTTP/2 support" ON)
-
+option(TOBASA_HTTP_USE_HTTP2            "Enable HTTP/2 support" ON)
 option(TOBASA_HTTP_USE_PREBUILT_NGHTTP2 "Use prebuilt nghttp2"  OFF)
-
-if(NOT DEFINED TOBASA_EXTERNAL_DEPS_DIR)
-   set(TOBASA_EXTERNAL_DEPS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../ext")
-endif()
-
-if(MSVC AND NOT TOBASA_BUILD_WITH_VCPKG AND NOT DEFINED TOBASA_OPENSSL_DIR)
-   set(TOBASA_OPENSSL_DIR ${TOBASA_OPENSSL_DIR_DEF} )
-endif()
-
-if(MSVC AND DEFINED TOBASA_OPENSSL_DIR)
-   set(ENV{OPENSSL_ROOT_DIR} ${TOBASA_OPENSSL_DIR})
-endif()
 
 # Use bundled asio, nlohmann and jwt-cpp package
 set(ASIO_INCLUDE_DIR     ${TOBASA_EXTERNAL_DEPS_DIR}/asio/include)
 message(STATUS "tobasahttp Asio include dir     : ${ASIO_INCLUDE_DIR}")
 
+
 # Use the central OpenSSL provider so source-built and prebuilt installations share one configuration.
-if(NOT TOBASA_OPENSSL_FOUND)
-   include(${TOBASA_FRAMEWORK_ROOTDIR}/cmake/tobasa_openssl.cmake)
-   tobasa_configure_openssl()
-endif()
 if(TOBASA_OPENSSL_FOUND)
    message(STATUS "tobasahttp OpenSSL include dir  : ${TOBASA_OPENSSL_INCLUDE_DIRS}")
    message(STATUS "tobasahttp OpenSSL libraries    : ${TOBASA_OPENSSL_LIBRARIES}")
+else()
+   include(${TOBASA_FRAMEWORK_ROOTDIR}/cmake/tobasa_openssl.cmake)
+   tobasa_configure_openssl()
 endif()
 
 
@@ -46,10 +35,12 @@ else()
    tobasa_configure_zlib()
 endif()
 
+
 if(TOBASA_HTTP_USE_HTTP2)
    include(cmake/tobasa_nghttp2.cmake)
    tobasa_configure_nghttp2()
 endif()
+
 
 ## no more dependecies dir settings here
 # The library
@@ -78,9 +69,25 @@ if(NOT TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
       "$<INSTALL_INTERFACE:Tobasa::tobasa>")
 endif()
 
+if(TOBASA_BUILD_MONOLITHIC_SHARED_LIB)
+   target_link_libraries(${TOBASA_MODULE_TARGET}
+      PRIVATE "$<BUILD_INTERFACE:${TOBASA_OPENSSL_LIBRARIES}>"
+      PUBLIC "$<INSTALL_INTERFACE:TobasaDeps::openssl>")
+   if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND
+      TOBASA_OPENSSL_SSL_LIBRARY MATCHES "\\.a$")
+      target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+         "$<BUILD_INTERFACE:$<LINK_GROUP:RESCAN,${TOBASA_OPENSSL_SSL_LIBRARY},${TOBASA_OPENSSL_CRYPTO_LIBRARY},${CMAKE_DL_LIBS}>>")
+   else()
+      target_link_libraries(${TOBASA_MODULE_TARGET} PUBLIC
+         "$<BUILD_INTERFACE:${TOBASA_OPENSSL_LIBRARIES}>")
+   endif()
+else()
+   target_link_libraries(${TOBASA_MODULE_TARGET}
+      PUBLIC "$<BUILD_INTERFACE:${TOBASA_OPENSSL_LIBRARIES}>"
+      PUBLIC "$<INSTALL_INTERFACE:TobasaDeps::openssl>")
+endif()
+
 target_link_libraries(${TOBASA_MODULE_TARGET}
-   PUBLIC "$<BUILD_INTERFACE:${TOBASA_OPENSSL_LIBRARIES}>"
-   PUBLIC "$<INSTALL_INTERFACE:TobasaDeps::openssl>"
    PRIVATE "$<BUILD_INTERFACE:${TOBASA_ZLIB_LIBRARIES}>"
    PRIVATE "$<INSTALL_INTERFACE:TobasaDeps::zlib>")
 

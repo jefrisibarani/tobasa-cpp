@@ -1,3 +1,16 @@
+# Set global build output files 
+# -------------------------------------------------------
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${TOBASA_FRAMEWORK_BINARY_DIR}/lib")
+
+function(tobasa_set_target_output_directories)
+   set(_TOBASA_TARGET_OUTPUT_DIRECTORY "${TOBASA_FRAMEWORK_BINARY_DIR}/bin/$<CONFIG>/$<TARGET_PROPERTY:NAME>")
+   set(CMAKE_RUNTIME_OUTPUT_DIRECTORY  "${_TOBASA_TARGET_OUTPUT_DIRECTORY}" PARENT_SCOPE)
+   set(CMAKE_LIBRARY_OUTPUT_DIRECTORY  "${_TOBASA_TARGET_OUTPUT_DIRECTORY}" PARENT_SCOPE)
+endfunction()
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 # Check for std::format and std::date
 # -------------------------------------------------------
 if(MSVC AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 19.30.30705)
@@ -7,8 +20,8 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSIO
    set(TOBASA_USE_STD_TEXT_FORMATTING TRUE CACHE INTERNAL "" )
    set(TOBASA_USE_STD_CALENDAR_TZONE  TRUE CACHE INTERNAL "" )
 else()
-  set(TOBASA_USE_STD_CALENDAR_TZONE FALSE CACHE INTERNAL "" )
-  set(TOBASA_USE_STD_TEXT_FORMATTING FALSE CACHE INTERNAL "" )
+   set(TOBASA_USE_STD_CALENDAR_TZONE FALSE CACHE INTERNAL "" )
+   set(TOBASA_USE_STD_TEXT_FORMATTING FALSE CACHE INTERNAL "" )
 endif()
 set(TOBASA_STD_FORMAT_AND_DATE_CHECKED TRUE CACHE INTERNAL "" )
 
@@ -17,15 +30,14 @@ set(TOBASA_STD_FORMAT_AND_DATE_CHECKED TRUE CACHE INTERNAL "" )
 # -------------------------------------------------------
 #taken from dcmtkPrepare.cmake
 define_property(GLOBAL PROPERTY TOBASA_MODERN_CXX_STANDARDS
-  BRIEF_DOCS "Modern C++ standards Tobasa knows about."
-  FULL_DOCS "The list of C++ standards since C++11 that Tobasa currently has configuration tests for. "
-)
+   BRIEF_DOCS "Modern C++ standards Tobasa knows about."
+   FULL_DOCS "The list of C++ standards since C++11 that Tobasa currently has configuration tests for. " )
+
 set_property(GLOBAL PROPERTY TOBASA_MODERN_CXX_STANDARDS 11 14 17)
 
 set(TOBASA_HAVE_CXX11 1 CACHE INTERNAL "Set to 1 if the compiler supports C++${STANDARD} and it should be enabled.")
 set(TOBASA_HAVE_CXX14 1 CACHE INTERNAL "Set to 1 if the compiler supports C++${STANDARD} and it should be enabled.")
 set(TOBASA_HAVE_CXX17 1 CACHE INTERNAL "Set to 1 if the compiler supports C++${STANDARD} and it should be enabled.")
-
 
 # Enable /Zc:__cplusplus option for Visual Studio 2017 and above
 # -------------------------------------------------------
@@ -37,45 +49,29 @@ set(TOBASA_HAVE_CXX17 1 CACHE INTERNAL "Set to 1 if the compiler supports C++${S
 # See also https://learn.microsoft.com/de-de/cpp/build/reference/zc-cplusplus
 set(FORCE_MSVC_CPLUSPLUS_MACRO "")
 if(MSVC)
-  if(NOT (MSVC_VERSION LESS 1910)) # VS 2017 and above
-    set (FORCE_MSVC_CPLUSPLUS_MACRO "/Zc:__cplusplus")
-  endif()
+   if(NOT (MSVC_VERSION LESS 1910)) # VS 2017 and above
+      set (FORCE_MSVC_CPLUSPLUS_MACRO "/Zc:__cplusplus")
+   endif()
 endif()
 
 # if at least one modern C++ standard should be supported,
 # add FORCE_MSVC_CPLUSPLUS_MACRO for MSVC to enforce setting
 # of __cplusplus macro
 if(MSVC)
-  get_property(MODERN_CXX_STANDARDS GLOBAL PROPERTY TOBASA_MODERN_CXX_STANDARDS)
-  foreach(STANDARD ${MODERN_CXX_STANDARDS})
-    if(TOBASA_HAVE_CXX${STANDARD})
-      set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${FORCE_MSVC_CPLUSPLUS_MACRO}")
-      break()
-    endif()
-  endforeach()
+   get_property(MODERN_CXX_STANDARDS GLOBAL PROPERTY TOBASA_MODERN_CXX_STANDARDS)
+   foreach(STANDARD ${MODERN_CXX_STANDARDS})
+      if(TOBASA_HAVE_CXX${STANDARD})
+         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${FORCE_MSVC_CPLUSPLUS_MACRO}")
+         break()
+      endif()
+   endforeach()
 endif()
 
 
-# Set global build output files 
-# -------------------------------------------------------
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
-#set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-
-
-# File to C Array generator
-# -------------------------------------------------------
-add_executable(generate_resources_file ${PROJECT_SOURCE_DIR}/cmake/generate_resources.cpp)
-target_compile_features(generate_resources_file PUBLIC cxx_std_17)
-
-
-# Time Zone Database to C Array generator
-# -------------------------------------------------------
-add_executable(generate_tzdata_assets_file ${PROJECT_SOURCE_DIR}/cmake/generate_tzdata_assets.cpp)
-target_compile_features(generate_tzdata_assets_file PUBLIC cxx_std_17)
-
-
-# Build Info generator
-# -------------------------------------------------------
-add_executable(generate_build_info ${PROJECT_SOURCE_DIR}/cmake/generate_build_info.cpp)
-target_compile_features(generate_build_info PUBLIC cxx_std_17)
+# Features check
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/tobasa_check_features.cmake)
+tobasa_check_float_to_chars()
+tobasa_check_std_chrono_parse()
+configure_file(
+   "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tobasa_config.h.in"
+   "${CMAKE_CURRENT_BINARY_DIR}/include/tobasa/tobasa_config.h")

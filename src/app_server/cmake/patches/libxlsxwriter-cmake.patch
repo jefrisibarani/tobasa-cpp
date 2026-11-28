@@ -1,0 +1,53 @@
+--- CMakeLists.txt	2026-11-12 18:31:39.429925800 +0700
++++ CMakeLists_je.txt	2026-11-12 18:27:45.926977900 +0700
+@@ -304,24 +304,25 @@
+ list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
+ 
+ # Set the zlib includes.
+-find_package(ZLIB "1.2.8" REQUIRED)
++#find_package(ZLIB "1.2.8" REQUIRED)
+ list(APPEND LXW_PRIVATE_INCLUDE_DIRS ${ZLIB_INCLUDE_DIRS})
++list(APPEND LXW_PRIVATE_INCLUDE_DIRS ${TOBASA_MINIZIP_INCLUDE_DIRS})
+ 
+ # Set the minizip includes.
+ if(USE_SYSTEM_MINIZIP)
+-    if(MSVC)
+-        find_package(MINIZIP NAMES unofficial-minizip REQUIRED)
+-        set(MINIZIP_LIBRARIES unofficial::minizip::minizip)
+-    else()
+-        find_package(PkgConfig REQUIRED)
+-        pkg_check_modules(MINIZIP minizip)
+-        list(APPEND LXW_PRIVATE_INCLUDE_DIRS ${MINIZIP_INCLUDE_DIRS}/..)
+-    endif()
++    # if(MSVC)
++    #     find_package(MINIZIP NAMES unofficial-minizip REQUIRED)
++    #     set(MINIZIP_LIBRARIES unofficial::minizip::minizip)
++    # else()
++    #     find_package(PkgConfig REQUIRED)
++    #     pkg_check_modules(MINIZIP minizip)
++    #     list(APPEND LXW_PRIVATE_INCLUDE_DIRS ${MINIZIP_INCLUDE_DIRS}/..)
++    # endif()
+ endif()
+ 
+ # Set the openssl includes.
+ if(USE_OPENSSL_MD5)
+-    find_package(OpenSSL REQUIRED)
++    # OpenSSL is configured by the parent project.
+     include_directories(${OPENSSL_INCLUDE_DIR})
+ endif()
+ 
+@@ -383,12 +384,12 @@
+ set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION ${SOVERSION})
+ target_sources(${PROJECT_NAME} PRIVATE ${LXW_SOURCES} PUBLIC ${LXW_HEADERS})
+ 
+-target_link_libraries(${PROJECT_NAME} PRIVATE ZLIB::ZLIB)
++target_link_libraries(${PROJECT_NAME} PRIVATE ${ZLIB_LIBRARIES})
+ 
+ if(MINIZIP_LINK_LIBRARIES)
+     target_link_libraries(${PROJECT_NAME} PRIVATE ${MINIZIP_LINK_LIBRARIES})
+ else()
+-    target_link_libraries(${PROJECT_NAME} PRIVATE ${MINIZIP_LIBRARIES})
++    target_link_libraries(${PROJECT_NAME} PRIVATE ${TOBASA_MINIZIP_LIBRARIES})
+ endif()
+ 
+ target_link_libraries(
