@@ -55,45 +55,54 @@ macro(tobasa_configure_zlib)
    else()
       # Build from source
       # ------------------------------------------------------------------------
-      set_and_save_cmake_pic_state()
-
-      set(ZLIB_BUILD_STATIC    ON  CACHE BOOL "" FORCE)
-      set(ZLIB_BUILD_SHARED    OFF CACHE BOOL "" FORCE)
-      set(ZLIB_BUILD_TESTING   OFF CACHE BOOL "" FORCE)
-      set(ZLIB_BUILD_MINIZIP   ON  CACHE BOOL "" FORCE)
-      set(ZLIB_INSTALL         OFF CACHE BOOL "" FORCE)
-      set(MINIZIP_ENABLE_BZIP2 OFF CACHE BOOL "" FORCE)
-
-      check_deps_lib_source_archive("zlib" "${TOBASA_ZLIB_VERSION}" _has_zlib_archive _zlib_archive)
-      if(_has_zlib_archive)
-         message(STATUS "tobasa Using Zlib Archive ${_zlib_archive}")
-         extract_deps_lib_source_archive("${_zlib_archive}" "${CMAKE_BINARY_DIR}/_deps/zlib-src" TOBASA_ZLIB_SOURCE_DIR)
+      if(TARGET zlibstatic AND TARGET MINIZIP::minizipstatic)
+         set(TOBASA_ZLIB_SOURCE_DIR    "${CMAKE_BINARY_DIR}/_deps/zlib-src")
          set(TOBASA_ZLIB_BINARY_DIR    "${CMAKE_BINARY_DIR}/_deps/zlib-build")
          set(TOBASA_MINIZIP_SOURCE_DIR "${TOBASA_ZLIB_SOURCE_DIR}/contrib/minizip")
-         # patch original CMakeLists.txt
-         include("${TOBASA_FRAMEWORK_ROOTDIR}/cmake/patches/apply_minizip_patch.cmake")
-         add_subdirectory("${TOBASA_ZLIB_SOURCE_DIR}" "${TOBASA_ZLIB_BINARY_DIR}" EXCLUDE_FROM_ALL)
       else()
-         message(STATUS "tobasa Fetching Zlib ${TOBASA_ZLIB_VERSION}")
-         include(FetchContent)
-         FetchContent_Declare(
-            zlib
-            URL           "https://github.com/madler/zlib/archive/refs/tags/v${TOBASA_ZLIB_VERSION}.tar.gz"
-            DOWNLOAD_NAME "zlib-${TOBASA_ZLIB_VERSION}.tar.gz"
-            DOWNLOAD_DIR  "${TOBASA_DEPENDENCIES_DOWNLOAD_DIR}"
-         )
-         FetchContent_GetProperties(zlib)
-         if(NOT zlib_POPULATED)
-            FetchContent_Populate(zlib)
+         set_and_save_cmake_pic_state()
+
+         set(ZLIB_BUILD_STATIC    ON  CACHE BOOL "" FORCE)
+         set(ZLIB_BUILD_SHARED    OFF CACHE BOOL "" FORCE)
+         set(ZLIB_BUILD_TESTING   OFF CACHE BOOL "" FORCE)
+         set(ZLIB_BUILD_MINIZIP   ON  CACHE BOOL "" FORCE)
+         set(ZLIB_INSTALL         OFF CACHE BOOL "" FORCE)
+         set(MINIZIP_ENABLE_BZIP2 OFF CACHE BOOL "" FORCE)
+
+         check_deps_lib_source_archive("zlib" "${TOBASA_ZLIB_VERSION}" _has_zlib_archive _zlib_archive)
+         if(_has_zlib_archive)
+            message(STATUS "tobasa Using Zlib Archive ${_zlib_archive}")
+            extract_deps_lib_source_archive("${_zlib_archive}" "${CMAKE_BINARY_DIR}/_deps/zlib-src" TOBASA_ZLIB_SOURCE_DIR)
+            set(TOBASA_ZLIB_BINARY_DIR    "${CMAKE_BINARY_DIR}/_deps/zlib-build")
+            set(TOBASA_MINIZIP_SOURCE_DIR "${TOBASA_ZLIB_SOURCE_DIR}/contrib/minizip")
+
+            # patch original CMakeLists.txt
+            include("${TOBASA_FRAMEWORK_ROOTDIR}/cmake/patches/apply_minizip_patch.cmake")
+            add_subdirectory("${TOBASA_ZLIB_SOURCE_DIR}" "${TOBASA_ZLIB_BINARY_DIR}" EXCLUDE_FROM_ALL)
+         else()
+            message(STATUS "tobasa Fetching Zlib ${TOBASA_ZLIB_VERSION}")
+            include(FetchContent)
+            FetchContent_Declare(
+               zlib
+               URL           "https://github.com/madler/zlib/archive/refs/tags/v${TOBASA_ZLIB_VERSION}.tar.gz"
+               DOWNLOAD_NAME "zlib-${TOBASA_ZLIB_VERSION}.tar.gz"
+               DOWNLOAD_DIR  "${TOBASA_DEPENDENCIES_DOWNLOAD_DIR}"
+            )
+            FetchContent_GetProperties(zlib)
+            if(NOT zlib_POPULATED)
+               FetchContent_Populate(zlib)
+            endif()
+
+            set(TOBASA_ZLIB_SOURCE_DIR    "${zlib_SOURCE_DIR}")
+            set(TOBASA_ZLIB_BINARY_DIR    "${zlib_BINARY_DIR}")
+            set(TOBASA_MINIZIP_SOURCE_DIR "${zlib_SOURCE_DIR}/contrib/minizip")
+
+            # patch original CMakeLists.txt
+            include("${TOBASA_FRAMEWORK_ROOTDIR}/cmake/patches/apply_minizip_patch.cmake")
+            add_subdirectory("${zlib_SOURCE_DIR}" "${zlib_BINARY_DIR}" EXCLUDE_FROM_ALL)
          endif()
 
-         set(TOBASA_ZLIB_SOURCE_DIR    "${zlib_SOURCE_DIR}")
-         set(TOBASA_ZLIB_BINARY_DIR    "${zlib_BINARY_DIR}")
-         set(TOBASA_MINIZIP_SOURCE_DIR "${zlib_SOURCE_DIR}/contrib/minizip")
-
-         # patch original CMakeLists.txt
-         include("${TOBASA_FRAMEWORK_ROOTDIR}/cmake/patches/apply_minizip_patch.cmake")
-         add_subdirectory("${zlib_SOURCE_DIR}" "${zlib_BINARY_DIR}" EXCLUDE_FROM_ALL)
+         restore_cmake_pic_state()
       endif()
 
       # copy zlib.h and zconf.h into ${CMAKE_BINARY_DIR}/include
@@ -139,7 +148,6 @@ macro(tobasa_configure_zlib)
       set(TOBASA_ZLIB_LIBRARIES_DEBUG     ${ZLIB_LIBRARIES})
 
       set(TOBASA_ZLIB_BUILT_FROM_SOURCE TRUE)
-      restore_cmake_pic_state()
    endif()
 
    message(STATUS "tobasa Zlib include dirs        : ${TOBASA_ZLIB_INCLUDE_DIRS}")

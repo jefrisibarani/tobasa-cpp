@@ -31,11 +31,11 @@ using SqlCommand    = sql::SqlQuery<sql::MysqlDriver>;
 TEST(MysqlGenericAPIIntegrationTest, ConnectExecuteAndExecuteScalar)
 {
    const std::string connectionString = loadEnvironmentValue(
-      "TOBASA_MYSQL_TEST_CONNECTION",
+      "TOBASA_MYSQL_TEST_CONSTR",
       std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_MYSQL_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_MYSQL_TEST_CONSTR or add it to .env";
 
    SqlConnection conn;
    ASSERT_TRUE(  conn.connect(connectionString)        );
@@ -66,10 +66,10 @@ TEST(MysqlGenericAPIIntegrationTest, CRUDAndDataRetrieval)
 
 
    const std::string connectionString = loadEnvironmentValue(
-      "TOBASA_MYSQL_TEST_CONNECTION", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
+      "TOBASA_MYSQL_TEST_CONSTR", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_MYSQL_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_MYSQL_TEST_CONSTR or add it to .env";
 
    SqlConnection connection;
 

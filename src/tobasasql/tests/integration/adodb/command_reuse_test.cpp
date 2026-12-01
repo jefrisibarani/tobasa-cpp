@@ -21,10 +21,10 @@ using tbs::sql::AdoParameterCollection;
 TEST(AdodbCommandIntegrationTest, ReusesPreparedInsertForMultipleParameterSets)
 {
    const std::string connectionString = tbs::test_support::loadEnvironmentValue(
-      "TOBASA_ADODB_TEST_CONNECTION_SQLNCLI", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
+      "TOBASA_ADODB_TEST_CONSTR_SQLNCLI", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_ADODB_TEST_CONNECTION_SQLNCLI or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_ADODB_TEST_CONSTR_SQLNCLI or add it to .env";
 
    tbs::ComInitializer comInitializer(true);
 

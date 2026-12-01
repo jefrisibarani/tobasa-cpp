@@ -5,7 +5,11 @@
 #include "tobasasql/sql_connection_common.h"
 #include "tobasasql/mysql_common.h"
 #include "tobasasql/sql_dataset.h"
-#include <mysql/mysql.h>
+#if __has_include(<mysql/mysql.h>)
+   #include <mysql/mysql.h>
+#else
+   #include <mysql.h>
+#endif
 
 namespace tbs {
 namespace sql {

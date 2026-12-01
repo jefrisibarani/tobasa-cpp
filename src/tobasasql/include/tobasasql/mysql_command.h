@@ -8,7 +8,11 @@
 #include "tobasasql/mysql_variant_helper.h"
 #include "tobasasql/mysql_util.h"
 
-#include <mysql/mysql.h>
+#if __has_include(<mysql/mysql.h>)
+   #include <mysql/mysql.h>
+#else
+   #include <mysql.h>
+#endif
 
 namespace tbs {
 namespace sql {

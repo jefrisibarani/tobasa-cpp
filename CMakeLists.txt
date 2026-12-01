@@ -9,7 +9,7 @@ option(TOBASA_FIND_DEPS
            "Use `find_package()` for including Tobasa dependencies."  OFF)
 # Valid only when using the MSVC compiler
 option(TOBASA_BUILD_WITH_VCPKG 
-                     "Build Tobasa with VCPKG libraries"              ON )
+                     "Build Tobasa with VCPKG libraries"              OFF )
 # When OFF, build Tobasa as static libraries and link against the static MSVC runtime
 option(TOBASA_BUILD_SHARED_LIB 
   "Build Tobasa as a shared library and use the dynamic MSVC runtime" ON )

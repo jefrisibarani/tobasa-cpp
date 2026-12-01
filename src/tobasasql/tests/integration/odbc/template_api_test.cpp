@@ -33,11 +33,11 @@ using SqlCommand    = sql::SqlQuery<sql::OdbcDriver>;
 TEST(OdbcGenericAPIIntegrationTest, ConnectExecuteAndExecuteScalar)
 {
    const std::string connectionString = loadEnvironmentValue(
-      "TOBASA_ODBC_TEST_CONNECTION",
+      "TOBASA_ODBC_TEST_CONSTR",
       std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_ODBC_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_ODBC_TEST_CONSTR or add it to .env";
 
    SqlConnection conn;
    ASSERT_TRUE(  conn.connect(connectionString)        );
@@ -69,10 +69,10 @@ TEST(OdbcGenericAPIIntegrationTest, CRUDAndDataRetrieval)
    ASSERT_TRUE(tbs::DateTime::initTimezoneData());
 
    const std::string connectionString = loadEnvironmentValue(
-      "TOBASA_ODBC_TEST_CONNECTION", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
+      "TOBASA_ODBC_TEST_CONSTR", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_ODBC_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_ODBC_TEST_CONSTR or add it to .env";
 
    SqlConnection connection;
 

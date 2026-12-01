@@ -32,10 +32,10 @@ using SqlCommand    = sql::SqlQuery<sql::PgsqlDriver>;
 TEST(PgsqlGenericAPIIntegrationTest, ConnectExecuteAndExecuteScalar)
 {
    const std::string connectionString = test_support::loadEnvironmentValue(
-      "TOBASA_PGSQL_TEST_CONNECTION", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
+      "TOBASA_PGSQL_TEST_CONSTR", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_PGSQL_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_PGSQL_TEST_CONSTR or add it to .env";
 
    SqlConnection conn;
    ASSERT_TRUE(  conn.connect(connectionString)        );
@@ -68,10 +68,10 @@ TEST(PgsqlGenericAPIIntegrationTest, ConnectExecuteAndExecuteScalar)
 TEST(PgsqlGenericAPIIntegrationTest, CRUDAndDataRetrieval)
 {
    const std::string connectionString = test_support::loadEnvironmentValue(
-      "TOBASA_PGSQL_TEST_CONNECTION", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
+      "TOBASA_PGSQL_TEST_CONSTR", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_PGSQL_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_PGSQL_TEST_CONSTR or add it to .env";
 
    SqlConnection connection;
 

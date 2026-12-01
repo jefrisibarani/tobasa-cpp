@@ -106,7 +106,7 @@ macro(tobasa_configure_minizip)
       endif()
 
       set(TOBASA_MINIZIP_LIBRARIES    "MINIZIP::minizipstatic")
-      set(TOBASA_MINIZIP_INCLUDE_DIRS "${TOBASA_ZLIB_SOURCE_DIR}/contrib/minizip")
+      set(TOBASA_MINIZIP_INCLUDE_DIRS "${TOBASA_ZLIB_SOURCE_DIR}/contrib")
       set(TOBASA_MINIZIP_FOUND        TRUE)
 
    else()

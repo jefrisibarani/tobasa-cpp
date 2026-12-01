@@ -101,7 +101,7 @@ use the linkage selected by their provider.
 | Tobasa mode | MSVC CRT | OpenSSL | libpq | SQLite3 MC | MariaDB Connector/C |
 | --- | --- | --- | --- | --- | --- |
 | Shared components (`TOBASA_BUILD_SHARED_LIB=ON`, monolithic `OFF`) | Dynamic | Shared | Shared | Shared | Shared (`libmariadb`) |
-| Monolithic shared (`TOBASA_BUILD_SHARED_LIB=ON`, monolithic `ON`) | Dynamic | Shared | Shared | Static | Shared (`libmariadb`) |
+| Monolithic shared (`TOBASA_BUILD_SHARED_LIB=ON`, monolithic `ON`) | Dynamic | Static | Static | Static | Shared (`libmariadb`) |
 | Static (`TOBASA_BUILD_SHARED_LIB=OFF`) | Static | Static | Static | Static | Static (`mariadbclient`) |
 
 MariaDB uses the DLL when either shared Tobasa mode is enabled. SQLite3 MC is

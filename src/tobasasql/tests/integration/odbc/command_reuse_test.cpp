@@ -19,10 +19,10 @@ using tbs::sql::SqlParameterCollection;
 TEST(OdbcCommandIntegrationTest, ReusesPreparedInsertForMultipleParameterSets)
 {
    const std::string connectionString = tbs::test_support::loadEnvironmentValue(
-      "TOBASA_ODBC_TEST_CONNECTION", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
+      "TOBASA_ODBC_TEST_CONSTR", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_ODBC_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_ODBC_TEST_CONSTR or add it to .env";
 
    OdbcConnection conn;
 

@@ -22,10 +22,10 @@ using tbs::sql::MysqlParameterCollection;
 TEST(MysqlCommandIntegrationTest, ReusesPreparedInsertForMultipleParameterSets)
 {
    const std::string connectionString = tbs::test_support::loadEnvironmentValue(
-         "TOBASA_MYSQL_TEST_CONNECTION", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env" );
+         "TOBASA_MYSQL_TEST_CONSTR", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env" );
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_MYSQL_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_MYSQL_TEST_CONSTR or add it to .env";
 
    MysqlConnection conn;
 

@@ -15,11 +15,11 @@ using namespace tbs::sql;
 TEST(PgsqlInnerAPIIntegration_Test, ConnectExecuteAndExecuteScalar)
 {
    const std::string connectionString = tbs::test_support::loadEnvironmentValue(
-      "TOBASA_PGSQL_TEST_CONNECTION",
+      "TOBASA_PGSQL_TEST_CONSTR",
       std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_PGSQL_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_PGSQL_TEST_CONSTR or add it to .env";
 
    PgsqlConnection conn;
    ASSERT_TRUE( conn.connect(connectionString)      );

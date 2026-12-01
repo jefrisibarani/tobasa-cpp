@@ -30,11 +30,11 @@ using SqlCommand    = sql::SqlQuery<sql::SqliteDriver>;
 TEST(SqliteGenericAPIIntegrationTest, ConnectExecuteAndExecuteScalar)
 {
    const std::string connectionString = loadEnvironmentValue(
-      "TOBASA_SQLITE_TEST_CONNECTION",
+      "TOBASA_SQLITE_TEST_CONSTR",
       std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_SQLITE_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_SQLITE_TEST_CONSTR or add it to .env";
 
    SqlConnection conn;
    ASSERT_TRUE(  conn.connect(connectionString)        );
@@ -67,10 +67,10 @@ TEST(SqliteGenericAPIIntegrationTest, ConnectExecuteAndExecuteScalar)
 TEST(SqliteGenericAPIIntegrationTest, CRUDAndDataRetrieval)
 {
    const std::string connectionString = loadEnvironmentValue(
-      "TOBASA_SQLITE_TEST_CONNECTION", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
+      "TOBASA_SQLITE_TEST_CONSTR", std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_SQLITE_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_SQLITE_TEST_CONSTR or add it to .env";
 
    SqlConnection connection;
 

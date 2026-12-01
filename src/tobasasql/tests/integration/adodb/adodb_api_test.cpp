@@ -15,11 +15,11 @@ using namespace tbs::sql;
 TEST(AdodbInnerAPIIntegrationTest, ConnectExecuteAndExecuteScalar)
 {
    const std::string connectionString = test_support::loadEnvironmentValue(
-      "TOBASA_ADODB_TEST_CONNECTION_SQLNCLI",
+      "TOBASA_ADODB_TEST_CONSTR_SQLNCLI",
       std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_ADODB_TEST_CONNECTION_SQLNCLI or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_ADODB_TEST_CONSTR_SQLNCLI or add it to .env";
 
    ComInitializer comInitializer(true);
 

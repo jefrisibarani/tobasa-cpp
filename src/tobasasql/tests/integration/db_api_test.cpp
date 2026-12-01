@@ -22,32 +22,32 @@
    #include "sqlite/generic_api_test.h"
    #define DB_GENERIC_TEST_NAMESPACE test_sqlite
    #define DB_GENERIC_TEST_SUITE SqliteDbGenericAPIIntegrationTest
-   #define DB_GENERIC_TEST_ENV "TOBASA_SQLITE_TEST_CONNECTION"
+   #define DB_GENERIC_TEST_ENV "TOBASA_SQLITE_TEST_CONSTR"
    #define DB_GENERIC_TEST_BACKEND tbs::sql::BackendType::sqlite
 #elif defined(TOBASA_DB_TEST_PGSQL)
    #include "postgres/generic_api_test.h"
    #define DB_GENERIC_TEST_NAMESPACE test_pgsql
    #define DB_GENERIC_TEST_SUITE PgsqlDbGenericAPIIntegrationTest
-   #define DB_GENERIC_TEST_ENV "TOBASA_PGSQL_TEST_CONNECTION"
+   #define DB_GENERIC_TEST_ENV "TOBASA_PGSQL_TEST_CONSTR"
    #define DB_GENERIC_TEST_BACKEND tbs::sql::BackendType::pgsql
 #elif defined(TOBASA_DB_TEST_MYSQL)
    #include "mysql/generic_api_test.h"
    #define DB_GENERIC_TEST_NAMESPACE test_mysql
    #define DB_GENERIC_TEST_SUITE MysqlDbGenericAPIIntegrationTest
-   #define DB_GENERIC_TEST_ENV "TOBASA_MYSQL_TEST_CONNECTION"
+   #define DB_GENERIC_TEST_ENV "TOBASA_MYSQL_TEST_CONSTR"
    #define DB_GENERIC_TEST_BACKEND tbs::sql::BackendType::mysql
 #elif defined(TOBASA_DB_TEST_ODBC)
    #include "odbc/generic_api_test.h"
    #define DB_GENERIC_TEST_NAMESPACE test_odbc
    #define DB_GENERIC_TEST_SUITE OdbcDbGenericAPIIntegrationTest
-   #define DB_GENERIC_TEST_ENV "TOBASA_ODBC_TEST_CONNECTION"
+   #define DB_GENERIC_TEST_ENV "TOBASA_ODBC_TEST_CONSTR"
    #define DB_GENERIC_TEST_BACKEND tbs::sql::BackendType::odbc
 #elif defined(TOBASA_DB_TEST_ADODB)
    #include "adodb/generic_api_test.h"
    #include "tobasasql/com_initializer.h"
    #define DB_GENERIC_TEST_NAMESPACE test_adodb
    #define DB_GENERIC_TEST_SUITE AdodbDbGenericAPIIntegrationTest
-   #define DB_GENERIC_TEST_ENV "TOBASA_ADODB_TEST_CONNECTION_SQLNCLI"
+   #define DB_GENERIC_TEST_ENV "TOBASA_ADODB_TEST_CONSTR_SQLNCLI"
    #define DB_GENERIC_TEST_BACKEND tbs::sql::BackendType::adodb
 #endif
 

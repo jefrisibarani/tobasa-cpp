@@ -71,7 +71,7 @@ cmake -S . -B build -DTOBASA_BUILD_TESTS=ON -DTOBASA_BUILD_TESTS_SQLDB_INTEGRATI
 cmake --build build --target tbs_mysql_integration_tests --config Debug
 ```
 
-Set `TOBASA_MYSQL_TEST_CONNECTION` before running CTest. The value uses the
+Set `TOBASA_MYSQL_TEST_CONSTR` before running CTest. The value uses the
 same format as `MysqlConnection::connect`, for example:
 `Database=testdb;User=testuser;Password=secret;Server=127.0.0.1;Port=3306`.
 The test also reads this variable from the project-root `.env` file as a

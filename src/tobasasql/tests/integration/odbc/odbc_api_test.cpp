@@ -15,11 +15,11 @@ using namespace tbs::sql;
 TEST(OdbcInnerAPIIntegrationTest, ConnectExecuteAndExecuteScalar)
 {
    const std::string connectionString = tbs::test_support::loadEnvironmentValue(
-      "TOBASA_ODBC_TEST_CONNECTION",
+      "TOBASA_ODBC_TEST_CONSTR",
       std::string(TOBASA_PROJECT_SOURCE_DIR) + "/.env");
 
    if (connectionString.empty())
-      GTEST_SKIP() << "Set TOBASA_ODBC_TEST_CONNECTION or add it to .env";
+      GTEST_SKIP() << "Set TOBASA_ODBC_TEST_CONSTR or add it to .env";
 
 
    OdbcConnection conn;
